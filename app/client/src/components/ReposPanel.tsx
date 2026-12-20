@@ -1,29 +1,22 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DeleteResult, RepoStatus } from "../../../src/types";
-import { POLL_MS, useStatus } from "../hooks/useStatus";
-import { useNow } from "../hooks/useNow";
+import { useStatus } from "../hooks/useStatus";
 import { readSession, writeSession } from "../utils/storage";
 import { CommitDialog } from "./CommitDialog";
 import { DeleteBanner, type DeleteOutcome } from "./DeleteBanner";
 import { DeleteDialog } from "./DeleteDialog";
 import { RepoCard } from "./RepoCard";
+import { RefreshText, type StatusSummary } from "./StatusBar";
 import { CloseIcon, SearchIcon } from "./icons";
 
 const FILTER_KEY = "repoFilter";
 
-// "Updated Ns ago · refreshes in Ns". Ticks on its own so the table doesn't re-render every second.
+// The refresh line above the tiles; on desktop the status bar shows it instead (CSS hides .top).
 function RefreshLine({ loadedAt, error }: { loadedAt: number; error: string | null }) {
-  const now = useNow(1000);
-  let text: string;
-  if (!loadedAt) text = "Loading…";
-  else {
-    const age = Math.max(0, Math.floor((now - loadedAt) / 1000));
-    text = `Updated ${age < 5 ? "just now" : age + "s ago"} · refreshes in ${Math.max(0, POLL_MS / 1000 - age)}s`;
-  }
   return (
-    <p className="refresh">
+    <p className="refresh" id="refresh">
       <span className="pulse" aria-hidden="true" />
-      <span id="refresh" title={error ? `Last refresh failed: ${error}` : undefined}>{error ? `Refresh failed · ${text}` : text}</span>
+      <RefreshText loadedAt={loadedAt} error={error} />
     </p>
   );
 }
@@ -41,10 +34,22 @@ function Tiles({ repos }: { repos: RepoStatus[] }) {
   );
 }
 
-export function ReposPanel({ hidden }: { hidden: boolean }) {
+export function ReposPanel({ hidden, onSummary }: { hidden: boolean; onSummary: (s: StatusSummary) => void }) {
   const [deleting, setDeleting] = useState<RepoStatus | null>(null);
   const [committing, setCommitting] = useState<RepoStatus | null>(null);
   const { repos, error, loadedAt, refresh } = useStatus(deleting !== null || committing !== null); // no polling under a dialog
+
+  // Feed the status bar after each load.
+  useEffect(() => {
+    const list = repos ?? [];
+    onSummary({
+      loadedAt,
+      error: repos !== null ? error : null,
+      total: list.length,
+      dirty: list.filter((r) => r.uncommitted).length,
+      behind: list.filter((r) => r.behind).length,
+    });
+  }, [repos, error, loadedAt, onSummary]);
   const [filter, setFilter] = useState(() => readSession(FILTER_KEY) ?? "");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [outcome, setOutcome] = useState<DeleteOutcome | null>(null);

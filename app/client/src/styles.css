@@ -9,7 +9,6 @@ body { margin:0; padding:2rem 1rem; background:var(--bg); color:var(--fg);
        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 72rem; margin: 0 auto; }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-h1 { font-size: 1.4rem; margin: 0 0 .1rem; }
 p.sub { margin: 0; color: var(--muted); }
 .refresh { display: flex; align-items: center; gap: .6rem; margin: 0; color: var(--muted); font-size: .9rem; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
@@ -118,13 +117,40 @@ a.pr-pill:focus-visible { outline: 2px solid var(--code); outline-offset: 2px; }
   .identity, .id-missing { margin-left: 0; width: 100%; }
 }
 
-/* Tabs + world clock */
-.tabs { display: flex; gap: .25rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
-.tab { min-height: 44px; padding: 0 1rem; margin-bottom: -1px; border: none; border-bottom: 2px solid transparent; background: transparent;
-       color: var(--muted); font: inherit; cursor: pointer; }
-.tab:hover { color: var(--fg); }
-.tab[aria-selected="true"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+/* Activity bar (design: the "Dashboard – VS Code style side menu" canvas). Desktop: a 48px icon bar fixed on the left. */
+.activity-bar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 10; width: 48px; background: var(--head); border-right: 1px solid var(--line); }
+.activity-items { display: flex; flex-direction: column; }
+.activity { position: relative; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0;
+            border-left: 2px solid transparent; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.activity:hover { color: var(--fg); }
+.activity[aria-selected="true"] { color: var(--fg); border-left-color: var(--accent); }
+.activity:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.activity-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Status bar: 24px along the bottom, under the activity bar. Desktop only; it replaces the refresh line above the tiles. */
+.status-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 1.25rem; height: 24px; padding: 0 .75rem;
+              background: var(--accent); color: var(--card); font-size: .75rem; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.status-bar-error { background: var(--danger); }
+.sb-item { display: inline-flex; align-items: center; gap: .4rem; }
+.sb-right { margin-left: auto; }
+.sb-pulse { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+@media (min-width: 641px) {
+  body { padding-left: calc(48px + 1rem); padding-bottom: calc(24px + 2rem); }
+  .activity-bar { bottom: 24px; }
+  #panel-repos > .top { display: none; }
+}
+@media (max-width: 640px) { .status-bar { display: none; } }
+/* Phone: the bar becomes a strip of labelled tabs above the content, as before. */
+@media (max-width: 640px) {
+  .activity-bar { position: static; width: auto; margin-bottom: 1.25rem; background: transparent; border-right: 0; border-bottom: 1px solid var(--line); }
+  .activity-items { flex-direction: row; gap: .25rem; }
+  .activity { width: auto; height: 44px; gap: .5rem; padding: 0 1rem; margin-bottom: -1px; border-left: 0; border-bottom: 2px solid transparent; }
+  .activity[aria-selected="true"] { color: var(--accent); font-weight: 600; border-bottom-color: var(--accent); }
+  .activity svg { width: 18px; height: 18px; }
+  .activity-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
 [role="tabpanel"][hidden] { display: none; }
+
+/* World clock */
 .clocks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
 .clock { padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .clock-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
