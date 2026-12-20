@@ -3,6 +3,7 @@
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
 import { git, gitRaw, currentBranch } from "./git.ts";
+import { gitIdentity } from "./identity.ts";
 import type { ChangedFile, ChangesResponse, CommitResponse, DiffComparison, FileDiffResponse } from "./types";
 
 const UNMERGED = new Set(["DD", "AU", "UD", "UA", "DU", "AA", "UU"]);
@@ -108,10 +109,11 @@ export async function fileDiff(repo: string, file: string, comparison: DiffCompa
 // The changed files, the last few commits, and how many commits are not pushed yet.
 export async function repoChanges(repo: string): Promise<ChangesResponse> {
   const T = "\t";
-  const [branch, upstream, remotes] = await Promise.all([
+  const [branch, upstream, remotes, identity] = await Promise.all([
     currentBranch(repo),
     git(repo, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}").catch(() => undefined),
     git(repo, "remote").catch(() => ""),
+    gitIdentity(repo),
   ]);
   const hasOrigin = remotes.split("\n").includes("origin");
   // With no upstream, a commit counts as unpushed when no origin branch has it.
@@ -128,7 +130,7 @@ export async function repoChanges(repo: string): Promise<ChangesResponse> {
         return { sha, subject: subject.join(T), when, pushed: !unpushed.has(full) };
       })
     : [];
-  return { branch, files, commits, unpushed: unpushed.size, canPush: hasOrigin && !!branch };
+  return { branch, files, commits, unpushed: unpushed.size, canPush: hasOrigin && !!branch, identity };
 }
 
 export async function setFileStaged(repo: string, file: string, staged: boolean): Promise<void> {
@@ -137,8 +139,13 @@ export async function setFileStaged(repo: string, file: string, staged: boolean)
 }
 
 export async function commitStaged(repo: string, message: string): Promise<CommitResponse> {
+  const identity = await gitIdentity(repo);
+  if (!identity.name || !identity.email) {
+    throw new Error("No git author configured: set user.name and user.email (git config) before committing.");
+  }
   await git(repo, "commit", "-m", message);
-  return { sha: await git(repo, "rev-parse", "--short", "HEAD") };
+  const author = await git(repo, "log", "-1", "--format=%an <%ae>");
+  return { sha: await git(repo, "rev-parse", "--short", "HEAD"), author };
 }
 
 // Pushes the checked-out branch; never forces. A branch without an upstream is published to origin.
