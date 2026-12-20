@@ -2,40 +2,57 @@ name: Build and release app
 
 on:
   push:
-    branches: [main]
-    tags: ['v*']
+    branches: [master]
+    # Tag triggers are static; the build steps apply RELEASE_TAG_PREFIX.
+    tags: ['**']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  RELEASE_TAG_PREFIX: 'dev-db_v'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
     defaults:
       run:
         working-directory: app
 
     steps:
+      - name: Select build mode
+        id: select
+        working-directory: .
+        env:
+          BUILD_MODE: ${{ (github.ref_type != 'tag' && 'build') || (startsWith(github.ref_name, env.RELEASE_TAG_PREFIX) && 'release') || 'skip' }}
+        run: printf 'mode=%s\n' "$BUILD_MODE" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
+        if: steps.select.outputs.mode != 'skip'
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
+        if: steps.select.outputs.mode != 'skip'
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: app/package-lock.json
       - run: npm ci
+        if: steps.select.outputs.mode != 'skip'
       - run: npm run build
+        if: steps.select.outputs.mode != 'skip'
       - name: Package published app
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.select.outputs.mode == 'release'
         run: |
           printf '[]\n' > repos.json
           node scripts/publish.mjs
           zip -qr devs-dashboard.zip publish
+          
       - name: Upload release archive
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.select.outputs.mode == 'release'
         uses: actions/upload-artifact@v7
         with:
           name: devs-dashboard
@@ -43,7 +60,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: needs.build.outputs.mode == 'release'
     needs: build
     runs-on: ubuntu-latest
     permissions:
