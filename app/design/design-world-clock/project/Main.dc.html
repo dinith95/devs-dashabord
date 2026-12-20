@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World clock tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#16191b}
+a{color:#6fcfb4}a:hover{color:#a6e3d2}
+</style>
+</helmet>
+<div style="min-height: 720px; box-sizing: border-box; padding: 32px 16px; background: #16191b; color: #e8eaea; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;">
+<div style="max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;">
+    <div>
+      <h1 style="margin: 0; font-size: 22px;">Repo status</h1>
+      <p style="margin: 0; color: #8f979b;">Live time across our working zones</p>
+    </div>
+  </div>
+  <div role="tablist" aria-label="Dashboard views" style="display: flex; gap: 4px; border-bottom: 1px solid #2c3235;">
+    <button type="button" role="tab" aria-selected="{{reposSel}}" onClick="{{showRepos}}" style="{{reposTab}}">Repos</button>
+    <button type="button" role="tab" aria-selected="{{clockSel}}" onClick="{{showClock}}" style="{{clockTab}}">World clock</button>
+  </div>
+  <sc-if value="{{isClock}}" hint-placeholder-val="{{ true }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px;">
+      <sc-for list="{{live}}" as="z" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #1c2023; border: 1px solid #2c3235; border-radius: 8px;">
+          <div style="display: flex; width: 100%; justify-content: space-between; align-items: baseline;">
+            <span style="font-weight: 600;">{{z.label}}</span>
+            <span style="font-size: 13px; padding: 2px 8px; border-radius: 999px; background: #1d2e29; color: #6fcfb4;">{{z.offset}}</span>
+          </div>
+          <div style="margin-top: 8px; font-family: ui-monospace, Consolas, monospace; font-size: 42px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums;">{{z.time}}</div>
+          <div style="font-size: 14px; color: #8f979b;">{{z.date}} · {{z.zone}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background: #1c2023; border: 1px solid #2c3235; border-radius: 8px;">
+      <button type="button" aria-expanded="{{convOpenAttr}}" aria-controls="converter-body" onClick="{{toggleConv}}" style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 20px; border: none; background: transparent; color: #e8eaea; font: inherit; font-weight: 600; cursor: pointer; text-align: left;">
+        <span>Time converter</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8f979b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{chevStyle}}"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <sc-if value="{{convOpen}}" hint-placeholder-val="{{ true }}">
+        <div id="converter-body" style="display: flex; flex-direction: column; gap: 16px; padding: 4px 20px 20px; border-top: 1px solid #2c3235;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px;">
+            <p style="margin: 0; color: #8f979b; font-size: 14px;">{{convHint}}</p>
+            <button type="button" onClick="{{resetConv}}" style="min-height: 44px; padding: 0 16px; border: 1px solid #6fcfb4; border-radius: 6px; background: #1d2e29; color: #6fcfb4; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Reset to now</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+            <sc-for list="{{conv}}" as="c" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label for="{{c.id}}" style="font-size: 14px; color: #8f979b;">{{c.label}} <span style="color: #6fcfb4;">{{c.offset}}</span></label>
+                <input id="{{c.id}}" type="time" step="1" value="{{c.time}}" onChange="{{c.edit}}" style="{{c.inputStyle}}">
+                <span style="font-size: 13px; color: #8f979b;">{{c.date}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{isRepos}}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 32px; background: #1c2023; border: 1px dashed #2c3235; border-radius: 8px; color: #8f979b;">Existing repo tiles, filter and table stay here unchanged.</div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.t = setInterval(() => this.forceUpdate(), 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const st = this.state || {};
+    const tab = st.tab || 'clock';
+    const now = new Date();
+    const defs = [
+      { label: 'UTC', tz: 'UTC', zone: 'Coordinated Universal Time' },
+      { label: 'London', tz: 'Europe/London', zone: 'GMT / BST' },
+      { label: 'Sri Lanka', tz: 'Asia/Colombo', zone: 'Colombo' }
+    ];
+    const hms = (tz, t) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(t);
+    const dateOf = (tz, t) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(t);
+    const offOf = (tz, t) => {
+      try {
+        const v = new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(t).find((x) => x.type === 'timeZoneName').value;
+        return v === 'GMT' ? 'UTC+0' : v.replace('GMT', 'UTC');
+      } catch (e) { return 'UTC'; }
+    };
+    const wall = (tz, t) => {
+      const q = {};
+      new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
+        .formatToParts(new Date(t)).forEach((x) => { q[x.type] = +x.value; });
+      return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second);
+    };
+    const base = st.convMs || now.getTime();
+    const instantFor = (tz, val) => {
+      const [H, M, S] = val.split(':').map((n) => +n || 0);
+      const w = new Date(wall(tz, base));
+      const want = Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate(), H, M, S);
+      let t = want - (wall(tz, want) - want);
+      t = want - (wall(tz, t) - t);
+      return t;
+    };
+    const live = defs.map((d) => ({ label: d.label, zone: d.zone, offset: offOf(d.tz, now), time: hms(d.tz, now), date: dateOf(d.tz, now) }));
+    const conv = defs.map((d) => {
+      const src = st.convSource === d.tz;
+      return {
+        id: 'conv-' + d.tz.replace(/\W/g, ''), label: d.label, offset: offOf(d.tz, new Date(base)),
+        time: hms(d.tz, new Date(base)), date: dateOf(d.tz, new Date(base)),
+        inputStyle: 'width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 8px; border-radius: 6px; background: #16191b; color: #e8eaea; color-scheme: dark; font-family: ui-monospace, Consolas, monospace; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; border: ' + (src ? '2px solid #6fcfb4;' : '1px solid #2c3235;'),
+        edit: (e) => {
+          const v = e && e.target && e.target.value;
+          if (v) this.setState({ convMs: instantFor(d.tz, v), convSource: d.tz });
+        }
+      };
+    });
+    const tb = 'min-height: 44px; padding: 0 16px; border: none; background: transparent; font: inherit; cursor: pointer; margin-bottom: -1px; ';
+    const on = tb + 'color: #6fcfb4; font-weight: 600; border-bottom: 2px solid #6fcfb4;';
+    const off2 = tb + 'color: #8f979b; border-bottom: 2px solid transparent;';
+    const open = !!st.convOpen;
+    const srcLabel = (defs.find((d) => d.tz === st.convSource) || {}).label;
+    return {
+      live, conv, isClock: tab === 'clock', isRepos: tab === 'repos',
+      clockSel: tab === 'clock' ? 'true' : 'false', reposSel: tab === 'repos' ? 'true' : 'false',
+      clockTab: tab === 'clock' ? on : off2, reposTab: tab === 'repos' ? on : off2,
+      showClock: () => this.setState({ tab: 'clock' }), showRepos: () => this.setState({ tab: 'repos' }),
+      convOpen: open, convOpenAttr: open ? 'true' : 'false',
+      chevStyle: open ? 'transform: rotate(180deg);' : '',
+      toggleConv: () => this.setState({ convOpen: !open, convMs: Date.now(), convSource: null }),
+      resetConv: () => this.setState({ convMs: Date.now(), convSource: null }),
+      convHint: srcLabel ? 'Converting from ' + srcLabel + '. Change any field and the other two follow.' : 'Showing the time when you opened this. Type a time in any field and the other two adjust. It does not tick.'
+    };
+  }
+}
+</script>
+</body>
+</html>

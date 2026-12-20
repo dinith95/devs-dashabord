@@ -1,0 +1,29 @@
+{
+  "name": "repo-status-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only branch tracker for a local git repo",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc && npm run build:client",
+    "build:client": "tsc --noEmit -p client && vite build",
+    "publish:app": "npm run build && node scripts/publish.mjs",
+    "prestart": "npm run build",
+    "start": "node dist/server.js",
+    "dev": "node --watch src/server.ts",
+    "dev:client": "vite",
+    "check:braces": "node scripts/check-braces.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p client"
+  },
+  "devDependencies": {
+    "@git-diff-view/react": "^0.1.8",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.0.0",
+    "vite": "^7.0.0"
+  }
+}

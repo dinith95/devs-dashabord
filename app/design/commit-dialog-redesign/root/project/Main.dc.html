@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Commit changes dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/cube/styles.css">
+<link rel="stylesheet" href="ds/cube/tokens/colors.css">
+<link rel="stylesheet" href="ds/cube/tokens/typography.css">
+<link rel="stylesheet" href="ds/cube/tokens/spacing.css">
+<link rel="stylesheet" href="ds/cube/tokens/gradients.css">
+<script src="ds/cube/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;color-scheme:dark}
+.msg{background:#061430}
+a{color:#4FB0E8}a:hover{color:#7CC4F0}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#A9B2BC;cursor:pointer;padding:0;flex:none}
+.ib:hover{background:#22385C;color:#E8ECF2}
+.ib:focus-visible,.seg button:focus-visible,.fname:focus-visible,.msg:focus-visible{outline:2px solid #4FB0E8;outline-offset:1px}
+.frow:hover{box-shadow:inset 0 0 0 1px #22385C}
+.fname{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;min-width:0;flex:1;display:flex;gap:6px;align-items:baseline;overflow:hidden;white-space:nowrap}
+.fname:hover .fn{text-decoration:underline}
+.seg{display:inline-flex;border:1px solid #22385C;border-radius:8px;padding:2px;gap:2px;background:#0F2242}
+.seg button{border:0;border-radius:6px;height:28px;padding:0 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+input[type=checkbox]{width:16px;height:16px;accent-color:#4FB0E8;margin:0;flex:none;cursor:pointer}
+.code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+</style>
+</helmet>
+<div style="width: 1280px; height: 880px; box-sizing: border-box; padding: 32px 40px; background: #000814; font-family: var(--font-family, Inter, sans-serif); color: #E8ECF2; display: flex">
+<div role="dialog" aria-labelledby="dlg-title" style="flex: 1; min-width: 0; display: flex; flex-direction: column; background: #0A1A36; border: 1px solid #22385C; border-radius: 12px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6); overflow: hidden">
+
+<div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px 14px 24px; border-bottom: 1px solid #22385C">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<h1 id="dlg-title" style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3">Commit changes in repo-status-app</h1>
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #A9B2BC">
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: #0E3558; color: #7CC4F0; font-weight: 600"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12"></path><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg><span class="code">feature/commit-message</span></span>
+<span class="code">E:\projects\repo-status-app\AdHocScripts\repo-status-app</span>
+</div>
+</div>
+<button type="button" class="ib" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex">
+
+<sc-if value="{{hidden}}" hint-placeholder-val="{{false}}">
+<div style="width: 52px; flex: none; border-right: 1px solid #22385C; background: #0F2242; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px">
+<button type="button" class="ib" aria-label="Show file list" title="Show file list" aria-expanded="false" onClick="{{toggleHidden}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16M14 10l2 2-2 2"></path></svg></button>
+<span title="{{selText}}" style="font-size: 12px; font-weight: 700; color: #7CC4F0; background: #0E3558; border-radius: 999px; padding: 2px 7px">{{pickedCount}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{shown}}" hint-placeholder-val="{{true}}">
+<div style="width: 384px; flex: none; border-right: 1px solid #22385C; display: flex; flex-direction: column; min-height: 0">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; border-bottom: 1px solid #22385C; background: #0F2242">
+<button type="button" class="ib" aria-label="Hide file list" title="Hide file list" aria-expanded="true" onClick="{{toggleHidden}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16M16 10l-2 2 2 2"></path></svg></button>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; padding-left: 4px"><input type="checkbox" checked="{{allOn}}" onChange="{{toggleAll}}" aria-label="Select all files">{{selText}}</label>
+<span style="flex: 1"></span>
+<button type="button" class="ib" aria-label="Expand all folders" title="Expand all folders" onClick="{{expandAll}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path></svg></button>
+<button type="button" class="ib" aria-label="Collapse all folders" title="Collapse all folders" onClick="{{collapseAll}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20 5-5 5 5M7 4l5 5 5-5"></path></svg></button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<section aria-label="{{g.title}}" style="margin-bottom: 6px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 14px; height: 32px">
+<h2 style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #A9B2BC">{{g.title}}</h2>
+<span style="font-size: 11px; font-weight: 700; color: #A9B2BC; background: #1A2D4E; border-radius: 999px; padding: 1px 7px">{{g.count}}</span>
+<span style="flex: 1"></span>
+<sc-if value="{{g.hasFiles}}" hint-placeholder-val="{{true}}">
+<button type="button" class="ib" aria-label="{{g.allLabel}}" title="{{g.allLabel}}" onClick="{{g.onAll}}">
+<sc-if value="{{g.isStaged}}" hint-placeholder-val="{{true}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M3 5h18M3 19h18" stroke-width="1.4" opacity="0.6"></path></svg></sc-if>
+<sc-if value="{{g.isUnstaged}}" hint-placeholder-val="{{false}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 7v10M7 12h10"></path><path d="M3 3h18M3 21h18" stroke-width="1.4" opacity="0.6"></path></svg></sc-if>
+</button>
+</sc-if>
+</div>
+<sc-if value="{{g.empty}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 4px 14px 8px; font-size: 13px; color: #A9B2BC">{{g.emptyText}}</p></sc-if>
+<ul role="tree" aria-label="{{g.title}}" style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+<sc-if value="{{r.isDir}}" hint-placeholder-val="{{false}}">
+<li role="treeitem" aria-expanded="{{r.open}}" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 6px">
+<button type="button" class="ib" style="width: 24px; height: 24px" aria-label="{{r.toggleLabel}}" onClick="{{r.toggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{r.chev}}"><path d="m6 9 6 6 6-6"></path></svg></button>
+<input type="checkbox" checked="{{r.checked}}" onChange="{{r.onCheck}}" aria-label="{{r.checkLabel}}">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A9B2BC" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+<span class="code" title="{{r.label}}" style="font-size: 13px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.label}}</span>
+<span style="font-size: 12px; color: #A9B2BC">{{r.count}}</span>
+</li>
+</sc-if>
+<sc-if value="{{r.isFile}}" hint-placeholder-val="{{true}}">
+<li role="treeitem" aria-selected="{{r.checked}}" class="frow" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 {{r.pad}}; background: {{r.bg}}; border-radius: 6px; margin: 0 6px">
+<input type="checkbox" checked="{{r.checked}}" onChange="{{r.onCheck}}" aria-label="{{r.checkLabel}}">
+<span role="img" aria-label="{{r.statusLabel}}" title="{{r.statusLabel}}" style="flex: none; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: {{r.sbg}}; color: {{r.sfg}}">{{r.letter}}</span>
+<button type="button" class="fname" aria-label="{{r.previewLabel}}" aria-pressed="{{r.active}}" title="{{r.path}}" onClick="{{r.onPreview}}"><span class="fn code" style="font-size: 13px; font-weight: {{r.weight}}; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span></button>
+<span class="code" style="font-size: 12px; white-space: nowrap"><span style="color: #6FD48F">{{r.addText}}</span> <span style="color: #F49B8F">{{r.delText}}</span></span>
+<button type="button" class="ib" aria-label="{{r.stageLabel}}" title="{{r.stageTitle}}" onClick="{{r.onStage}}">
+<sc-if value="{{r.isStaged}}" hint-placeholder-val="{{false}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></sc-if>
+<sc-if value="{{r.isUnstaged}}" hint-placeholder-val="{{true}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+</button>
+</li>
+</sc-if>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+</div>
+<p style="margin: 0; padding: 8px 14px; border-top: 1px solid #22385C; font-size: 12px; line-height: 1.5; color: #A9B2BC">Ticked files are committed whole, staged or not. Select a name to preview it.</p>
+</div>
+</sc-if>
+
+<section aria-labelledby="diff-path" style="flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid #22385C; background: #0F2242; min-height: 34px">
+<span role="img" aria-label="{{a.statusLabel}}" title="{{a.statusLabel}}" style="flex: none; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: {{a.sbg}}; color: {{a.sfg}}">{{a.letter}}</span>
+<h2 id="diff-path" class="code" style="margin: 0; font-size: 13px; font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere">{{a.path}}</h2>
+<span class="code" style="font-size: 12px"><span style="color: #6FD48F">{{a.addText}}</span> <span style="color: #F49B8F">{{a.delText}}</span></span>
+<sc-if value="{{a.both}}" hint-placeholder-val="{{true}}">
+<div class="seg" role="group" aria-label="Changes to show">
+<button type="button" aria-pressed="{{cmpStaged}}" onClick="{{showStaged}}" style="background: {{segStagedBg}}; color: {{segStagedFg}}">Staged</button>
+<button type="button" aria-pressed="{{cmpUnstaged}}" onClick="{{showUnstaged}}" style="background: {{segUnstagedBg}}; color: {{segUnstagedFg}}">Unstaged</button>
+</div>
+</sc-if>
+<div class="seg" role="group" aria-label="Diff layout">
+<button type="button" aria-pressed="{{isSplit}}" aria-label="Split view" title="Split view" onClick="{{setSplit}}" style="background: {{segSplitBg}}; color: {{segSplitFg}}; padding: 0 8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M12 4v16"></path></svg></button>
+<button type="button" aria-pressed="{{isUnified}}" aria-label="Unified view" title="Unified view" onClick="{{setUnified}}" style="background: {{segUniBg}}; color: {{segUniFg}}; padding: 0 8px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h10M7 17h6"></path></svg></button>
+</div>
+</div>
+<p style="margin: 0; padding: 6px 14px; font-size: 12px; color: #A9B2BC; border-bottom: 1px solid #22385C">{{caption}}</p>
+<div role="region" aria-label="Diff lines" tabindex="0" class="code" style="flex: 1; min-height: 0; overflow: auto; font-size: 12.5px; line-height: 20px">
+<div style="padding: 2px 12px; background: #0E3558; color: #7CC4F0; white-space: pre-wrap; overflow-wrap: anywhere">{{hunk}}</div>
+<sc-if value="{{isSplit}}" hint-placeholder-val="{{true}}">
+<sc-for list="{{split}}" as="s" hint-placeholder-count="12">
+<div style="display: grid; grid-template-columns: 44px 16px minmax(0, 1fr) 44px 16px minmax(0, 1fr)">
+<span style="text-align: right; padding-right: 8px; color: #A9B2BC; background: {{s.lg}}">{{s.ln}}</span>
+<span style="color: #F49B8F; background: {{s.lbg}}">{{s.ls}}</span>
+<span style="white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 8px; background: {{s.lbg}}; border-right: 1px solid #22385C">{{s.lt}}</span>
+<span style="text-align: right; padding-right: 8px; color: #A9B2BC; background: {{s.rg}}">{{s.rn}}</span>
+<span style="color: #6FD48F; background: {{s.rbg}}">{{s.rs}}</span>
+<span style="white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 8px; background: {{s.rbg}}">{{s.rt}}</span>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{isUnified}}" hint-placeholder-val="{{false}}">
+<sc-for list="{{unified}}" as="u" hint-placeholder-count="12">
+<div style="display: grid; grid-template-columns: 44px 44px 16px minmax(0, 1fr); background: {{u.bg}}">
+<span style="text-align: right; padding-right: 8px; color: #A9B2BC">{{u.o}}</span>
+<span style="text-align: right; padding-right: 8px; color: #A9B2BC">{{u.n}}</span>
+<span style="color: {{u.sc}}">{{u.sign}}</span>
+<span style="white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 8px">{{u.t}}</span>
+</div>
+</sc-for>
+</sc-if>
+</div>
+</section>
+</div>
+
+<div style="border-top: 1px solid #22385C; padding: 12px 24px 16px; display: flex; flex-direction: column; gap: 10px; background: #0A1A36">
+<div style="display: flex; align-items: center; gap: 12px">
+<label for="commit-msg" style="font-size: 13px; font-weight: 600">Commit message</label>
+<span style="flex: 1"></span>
+<span style="font-size: 12px; color: {{lenColor}}">{{msgLen}} / 72</span>
+</div>
+<input id="commit-msg" class="msg" type="text" value="{{message}}" onChange="{{onMessage}}" autocomplete="off" placeholder="Summary, e.g. CPDEVO-4821 Add commit dialog" style="height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #3A5076; border-radius: 8px; font: inherit; font-size: 14px; color: #E8ECF2">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 12px; color: #A9B2BC">
+<span>Last commit</span>
+<span class="code" style="color: #E8ECF2">5107922</span>
+<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">added commit dialog related logic</span>
+<span style="flex: none; padding: 1px 8px; border-radius: 999px; background: #4A2418; color: #F7A88F; font-weight: 600">1 unpushed</span>
+<div style="flex: none"><x-import component-from-global-scope="CUBEDesignSystem_69a8c2.Button" variant="dark" size="sm">Push 1 commit</x-import></div>
+</div>
+<div style="display: flex; gap: 8px; flex: none">
+<x-import component-from-global-scope="CUBEDesignSystem_69a8c2.Button" variant="dark">Cancel</x-import>
+<x-import component-from-global-scope="CUBEDesignSystem_69a8c2.Button" variant="primary" disabled="{{commitDisabled}}">{{commitLabel}}</x-import>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"filesHidden":{"editor":"boolean","default":false},"mode":{"editor":"enum","options":["split","unified"],"default":"split"},"$preview":{"width":1280,"height":880}}'>
+const FILES = [
+  { path: 'src/changes.ts', status: 'M', add: 11, del: 2, staged: true, both: true, checked: true },
+  { path: 'src/types.ts', status: 'M', add: 6, del: 1, staged: true, checked: true },
+  { path: 'src/git.ts', status: 'M', add: 12, del: 3, staged: false, checked: true },
+  { path: 'src/server.ts', status: 'M', add: 18, del: 2, staged: false, checked: false },
+  { path: 'tests/changes.test.mjs', status: 'M', add: 64, del: 0, staged: false, checked: false },
+  { path: 'design/commit-dialog-redesign/canvas.json', status: '?', add: 0, del: 0, staged: false, checked: false },
+  { path: 'package.json', status: 'M', add: 2, del: 1, staged: false, checked: false },
+];
+const STATUS = {
+  M: { letter: 'M', label: 'Modified', bg: '#0E3558', fg: '#7CC4F0' },
+  A: { letter: 'A', label: 'Added', bg: '#0F3324', fg: '#6FD48F' },
+  D: { letter: 'D', label: 'Deleted', bg: '#3D1A1F', fg: '#F49B8F' },
+  '?': { letter: 'U', label: 'Untracked', bg: '#1A2D4E', fg: '#A9B2BC' },
+};
+const HUNK = '@@ -112,9 +112,18 @@ export async function repoChanges(repo: string)';
+const LINES = [
+  [' ', '  const files = parseStatus(raw);'],
+  [' ', '  const numstat = await git(repo, "diff", "HEAD", "--numstat");'],
+  ['-', '  return { files, commits, unpushed, canPush };'],
+  ['+', '  const staged = await stagedPaths(repo);'],
+  ['+', '  for (const f of files) {'],
+  ['+', '    f.staged = staged.has(f.path);'],
+  ['+', '  }'],
+  ['+', '  return { files, commits, unpushed, canPush };'],
+  [' ', '}'],
+  [' ', ''],
+  [' ', 'export async function setFileStaged(repo: string, file: string, staged: boolean) {'],
+  ['-', '  await git(repo, "add", "--", file);'],
+  ['+', '  if (staged) {'],
+  ['+', '    await git(repo, "add", "-A", "--", file);'],
+  ['+', '  } else {'],
+  ['+', '    await git(repo, "restore", "--staged", "--", file);'],
+  ['+', '  }'],
+  [' ', '}'],
+];
+const ADD_BG = '#0F3324', DEL_BG = '#3D1A1F', ADD_G = '#16492F', DEL_G = '#55242C';
+
+function buildDiff() {
+  const unified = [];
+  const split = [];
+  let o = 112, n = 112, i = 0;
+  while (i < LINES.length) {
+    const [k, t] = LINES[i];
+    if (k === ' ') {
+      unified.push({ o: o, n: n, sign: '', t: t, bg: 'transparent', sc: '#A9B2BC' });
+      split.push({ ln: o, ls: '', lt: t, lbg: 'transparent', lg: 'transparent', rn: n, rs: '', rt: t, rbg: 'transparent', rg: 'transparent' });
+      o++; n++; i++;
+      continue;
+    }
+    const dels = [], adds = [];
+    while (i < LINES.length && LINES[i][0] === '-') { dels.push(LINES[i][1]); i++; }
+    while (i < LINES.length && LINES[i][0] === '+') { adds.push(LINES[i][1]); i++; }
+    let oo = o, nn = n;
+    for (const t2 of dels) { unified.push({ o: oo++, n: '', sign: '−', t: t2, bg: DEL_BG, sc: '#F49B8F' }); }
+    for (const t2 of adds) { unified.push({ o: '', n: nn++, sign: '+', t: t2, bg: ADD_BG, sc: '#6FD48F' }); }
+    const rows = Math.max(dels.length, adds.length);
+    for (let r = 0; r < rows; r++) {
+      const hasL = r < dels.length, hasR = r < adds.length;
+      split.push({
+        ln: hasL ? o + r : '', ls: hasL ? '−' : '', lt: hasL ? dels[r] : '', lbg: hasL ? DEL_BG : '#0F2242', lg: hasL ? DEL_G : '#0F2242',
+        rn: hasR ? n + r : '', rs: hasR ? '+' : '', rt: hasR ? adds[r] : '', rbg: hasR ? ADD_BG : '#0F2242', rg: hasR ? ADD_G : '#0F2242',
+      });
+    }
+    o += dels.length; n += adds.length;
+  }
+  return { unified, split };
+}
+const DIFF = buildDiff();
+const plural = (c, w) => c + ' ' + w + (c === 1 ? '' : 's');
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      files: FILES.map((f) => ({ ...f })),
+      active: 'src/changes.ts',
+      hidden: !!props.filesHidden,
+      mode: props.mode === 'unified' ? 'unified' : 'split',
+      compare: 'staged',
+      closed: {},
+      message: 'CPDEVO-4821 Stage and unstage files from the commit dialog',
+    };
+  }
+  update(fn) {
+    this.setState((s) => ({ files: s.files.map((f) => fn(f) || f) }));
+  }
+  fileRow(f) {
+    const st = STATUS[f.status];
+    const slash = f.path.lastIndexOf('/');
+    const active = f.path === this.state.active;
+    return {
+      isDir: false, isFile: true, path: f.path, name: f.path.slice(slash + 1),
+      pad: slash >= 0 ? '36px' : '8px', bg: active ? '#0E3558' : 'transparent', active: active, weight: active ? 700 : 500,
+      letter: st.letter, statusLabel: st.label, sbg: st.bg, sfg: st.fg,
+      addText: f.add ? '+' + f.add : '', delText: f.del ? '−' + f.del : '',
+      checked: f.checked, checkLabel: 'Select ' + f.path + ' for commit',
+      previewLabel: 'Preview ' + f.path,
+      isStaged: f.staged, isUnstaged: !f.staged,
+      stageLabel: (f.staged ? 'Unstage ' : 'Stage ') + f.path,
+      stageTitle: f.staged ? 'Unstage file' : 'Stage file',
+      onCheck: () => this.update((x) => x.path === f.path ? { ...x, checked: !x.checked } : null),
+      onPreview: () => this.setState({ active: f.path }),
+      onStage: () => this.update((x) => x.path === f.path ? { ...x, staged: !x.staged, both: false } : null),
+    };
+  }
+  group(staged) {
+    const key = (d) => (staged ? 's:' : 'u:') + d;
+    const dirOf = (f) => f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '';
+    const fs = this.state.files.filter((f) => f.staged === staged)
+      .sort((a, b) => (dirOf(a) || '~').localeCompare(dirOf(b) || '~') || a.path.localeCompare(b.path));
+    const rows = [];
+    let cur = null;
+    for (const f of fs) {
+      const d = dirOf(f);
+      if (d && d !== cur) {
+        cur = d;
+        const inDir = fs.filter((x) => dirOf(x) === d);
+        const open = !this.state.closed[key(d)];
+        const all = inDir.every((x) => x.checked);
+        rows.push({
+          isDir: true, isFile: false, label: d + '/', count: plural(inDir.length, 'file'), open: open,
+          chev: open ? 'rotate(0deg)' : 'rotate(-90deg)', toggleLabel: (open ? 'Collapse ' : 'Expand ') + d,
+          toggle: () => this.setState((s) => ({ closed: { ...s.closed, [key(d)]: !s.closed[key(d)] } })),
+          checked: all, checkLabel: 'Select all in ' + d,
+          onCheck: () => this.update((x) => dirOf(x) === d && x.staged === staged ? { ...x, checked: !all } : null),
+        });
+      }
+      if (d && this.state.closed[key(d)]) { continue; }
+      rows.push(this.fileRow(f));
+    }
+    return {
+      title: staged ? 'Staged changes' : 'Changes', count: fs.length, rows: rows,
+      hasFiles: fs.length > 0, empty: fs.length === 0,
+      emptyText: staged ? 'Nothing staged yet. Use + on a file to stage it.' : 'No unstaged changes.',
+      isStaged: staged, isUnstaged: !staged,
+      allLabel: staged ? 'Unstage all' : 'Stage all',
+      onAll: () => this.update((x) => x.staged === staged ? { ...x, staged: !staged, both: false } : null),
+      dirs: [...new Set(fs.map(dirOf).filter(Boolean))].map(key),
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const groups = [this.group(true), this.group(false)];
+    const picked = s.files.filter((f) => f.checked).length;
+    const af = s.files.find((f) => f.path === s.active) || s.files[0];
+    const st = STATUS[af.status];
+    const both = !!af.both;
+    const cmp = both ? s.compare : (af.staged ? 'staged' : 'unstaged');
+    const on = '#22385C', onFg = '#FFFFFF', off = 'transparent', offFg = '#A9B2BC';
+    const msg = s.message.trim();
+    const len = s.message.length;
+    return {
+      hidden: s.hidden, shown: !s.hidden,
+      toggleHidden: () => this.setState({ hidden: !s.hidden }),
+      groups: groups,
+      allOn: picked === s.files.length,
+      toggleAll: () => this.update((x) => ({ ...x, checked: picked !== s.files.length })),
+      pickedCount: picked,
+      selText: picked + ' of ' + s.files.length + ' selected',
+      expandAll: () => this.setState({ closed: {} }),
+      collapseAll: () => this.setState({ closed: Object.fromEntries(groups.flatMap((g) => g.dirs).map((k) => [k, true])) }),
+      a: { path: af.path, letter: st.letter, statusLabel: st.label, sbg: st.bg, sfg: st.fg, both: both, addText: af.add ? '+' + af.add : '', delText: af.del ? '−' + af.del : '' },
+      cmpStaged: cmp === 'staged', cmpUnstaged: cmp === 'unstaged',
+      showStaged: () => this.setState({ compare: 'staged' }),
+      showUnstaged: () => this.setState({ compare: 'unstaged' }),
+      segStagedBg: cmp === 'staged' ? on : off, segStagedFg: cmp === 'staged' ? onFg : offFg,
+      segUnstagedBg: cmp === 'unstaged' ? on : off, segUnstagedFg: cmp === 'unstaged' ? onFg : offFg,
+      isSplit: s.mode === 'split', isUnified: s.mode === 'unified',
+      setSplit: () => this.setState({ mode: 'split' }),
+      setUnified: () => this.setState({ mode: 'unified' }),
+      segSplitBg: s.mode === 'split' ? on : off, segSplitFg: s.mode === 'split' ? onFg : offFg,
+      segUniBg: s.mode === 'unified' ? on : off, segUniFg: s.mode === 'unified' ? onFg : offFg,
+      caption: cmp === 'staged' ? 'Staged: HEAD → index' : (af.status === '?' ? 'Untracked: empty file → working tree' : 'Unstaged: index → working tree'),
+      hunk: HUNK, split: DIFF.split, unified: DIFF.unified,
+      message: s.message,
+      onMessage: (e) => this.setState({ message: e.target.value }),
+      msgLen: len, lenColor: len > 72 ? '#F49B8F' : '#A9B2BC',
+      commitDisabled: picked === 0 || msg.length === 0,
+      commitLabel: picked ? 'Commit ' + plural(picked, 'file') : 'Commit',
+    };
+  }
+}
+</script>
+</body>
+</html>

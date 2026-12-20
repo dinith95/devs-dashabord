@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Repos tab with delete actions</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="page" style="width: 1200px; height: 1000px; overflow: hidden">
+<main>
+  <header class="top"><div><h1>DJ Dashboard</h1></div></header>
+  <div class="tabs">
+    <button type="button" class="tab on">Repos</button>
+    <button type="button" class="tab">World clock</button>
+  </div>
+  <div class="top">
+    <p class="sub">3 repo(s) tracked</p>
+    <p class="refresh"><span class="pulse" aria-hidden="true"></span><span>Updated 12s ago &middot; refreshes in 18s</span></p>
+  </div>
+  <div class="tiles">
+    <div class="tile">Repos tracked<div class="num">3</div></div>
+    <div class="tile">With uncommitted changes<div class="num num-dirty">1</div></div>
+    <div class="tile">Behind default branch<div class="num num-behind">1</div></div>
+  </div>
+  <div class="filter">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="f1" style="position:absolute;width:1px;height:1px;overflow:hidden">Filter by repo name</label>
+      <input id="f1" type="search" placeholder="Filter by repo name">
+    </div>
+    <span class="filter-count">3 repos</span>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Repo</th><th>Active branch</th><th>Uncommitted</th><th>Last commit</th><th>vs default</th><th>Branches</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="repo-name"><span class="dot dot-dirty" aria-hidden="true"></span>AdHocScripts</div>
+            <div class="path mono">E:\projects\adhoc-scripts\AdHocScripts</div>
+            <div class="actions">
+              <button type="button" class="btn open-folder">Open folder</button>
+              <button type="button" class="btn open-code">Open VS Code</button>
+              <button type="button" class="btn btn-danger-o" aria-label="Delete local branches in AdHocScripts">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>
+                Delete branches <span class="n">4</span>
+              </button>
+            </div>
+          </td>
+          <td class="mono">feature/remove-local-branches</td>
+          <td><span class="badge badge-dirty">1 file</span></td>
+          <td><div class="msg">Feature/dashboard with timer clock (#11)</div><div class="when">2 hours ago</div></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 2</span><span class="behind">&darr; 0</span></span></td>
+          <td><button type="button" class="toggle open"><span>Branches</span><span class="count">5</span></button></td>
+        </tr>
+        <tr class="branch-row">
+          <td class="mono" style="padding-left:2.2rem">main <span class="tag-default">DEFAULT</span></td>
+          <td class="mono" style="color:var(--muted)">baseline</td>
+          <td style="color:var(--muted)">&ndash;</td>
+          <td><span class="when">1 day ago</span></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr class="branch-row">
+          <td class="mono" style="padding-left:2.2rem">feature/dashboard-with-timer-clock</td>
+          <td></td><td style="color:var(--muted)">&ndash;</td>
+          <td><span class="when">2 hours ago</span></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 0</span><span class="behind">&darr; 0</span></span></td>
+          <td></td>
+        </tr>
+        <tr class="branch-row">
+          <td class="mono" style="padding-left:2.2rem">feature/add-open-file-explorer-dialog</td>
+          <td></td><td style="color:var(--muted)">&ndash;</td>
+          <td><span class="when">1 day ago</span></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 0</span><span class="behind">&darr; 0</span></span></td>
+          <td></td>
+        </tr>
+        <tr class="branch-row">
+          <td class="mono" style="padding-left:2.2rem">feature/repo-tracker-app</td>
+          <td></td><td style="color:var(--muted)">&ndash;</td>
+          <td><span class="when">3 days ago</span></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 0</span><span class="behind">&darr; 0</span></span></td>
+          <td></td>
+        </tr>
+        <tr class="branch-row">
+          <td class="mono" style="padding-left:2.2rem">hotfix/remove-packages-logic</td>
+          <td></td><td style="color:var(--muted)">&ndash;</td>
+          <td><span class="when">5 days ago</span></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 2</span><span class="behind">&darr; 1</span></span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="repo-name"><span class="dot dot-clean" aria-hidden="true"></span>dj-automate</div>
+            <div class="path mono">E:\projects\dj-automate</div>
+            <div class="actions">
+              <button type="button" class="btn open-folder">Open folder</button>
+              <button type="button" class="btn open-code">Open VS Code</button>
+              <button type="button" class="btn btn-danger-o" aria-label="Delete local branches in dj-automate">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>
+                Delete branches <span class="n">2</span>
+              </button>
+            </div>
+          </td>
+          <td class="mono">main</td>
+          <td><span class="badge badge-clean">Clean</span></td>
+          <td><div class="msg">Update deploy script</div><div class="when">4 days ago</div></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 0</span><span class="behind">&darr; 3</span></span></td>
+          <td><button type="button" class="toggle"><span>Branches</span><span class="count">3</span></button></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="repo-name"><span class="dot dot-clean" aria-hidden="true"></span>enterprise-rds-portal</div>
+            <div class="path mono">E:\projects\enterprise-rds-portal</div>
+            <div class="actions">
+              <button type="button" class="btn open-folder">Open folder</button>
+              <button type="button" class="btn open-code">Open VS Code</button>
+            </div>
+          </td>
+          <td class="mono">develop</td>
+          <td><span class="badge badge-clean">Clean</span></td>
+          <td><div class="msg">Fix grid sort order</div><div class="when">1 week ago</div></td>
+          <td><span class="vs-main"><span class="ahead">&uarr; 0</span><span class="behind">&darr; 0</span></span></td>
+          <td><span class="when">No other branches</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

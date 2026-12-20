@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<title>Commit dialog tree view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid #6fcfb4;outline-offset:2px}
+.trow:hover{background:#22282b}
+</style>
+</helmet>
+<div style="position:relative;width:960px;height:1130px;background:#16191b;color:#e8eaea;overflow:hidden">
+  <div style="padding:28px 32px;opacity:.55">
+    <div style="font-size:22px;font-weight:700;margin-bottom:16px">Repo status</div>
+    <div style="display:grid;grid-template-columns:2fr 2fr 1.2fr 1.6fr 1fr;gap:12px;padding:10px 14px;background:#22282b;border:1px solid #2c3235;border-radius:8px 8px 0 0;font-size:12px;font-weight:700;color:#8f979b;text-transform:uppercase;letter-spacing:.04em">
+      <div>Repo</div><div>Active branch</div><div>Uncommitted</div><div>Pull request</div><div>vs default</div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 2fr 1.2fr 1.6fr 1fr;gap:12px;align-items:center;padding:14px;background:#1c2023;border:1px solid #2c3235;border-top:0;font-size:14px">
+      <div style="font-weight:700">repo-status-app</div><div style="font-family:ui-monospace,Consolas,monospace;font-size:13px">feature/commit-message</div>
+      <div><span style="background:#3a2f12;color:#f3d58a;border-radius:999px;padding:2px 12px;font-weight:700;font-size:13px">9 files</span></div>
+      <div>No PR</div><div>↑2 ↓0</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.6)"></div>
+
+  <div role="dialog" aria-labelledby="ct" style="position:absolute;left:140px;top:20px;width:680px;background:#1c2023;border:1px solid #2c3235;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden">
+    <div style="padding:18px 22px 14px;border-bottom:1px solid #2c3235;display:flex;gap:12px;align-items:flex-start;justify-content:space-between">
+      <div style="min-width:0">
+        <h2 id="ct" style="margin:0;font-size:18px">Commit changes in repo-status-app</h2>
+        <div style="margin-top:4px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#8f979b">E:\Repos\repo-status-app</div>
+        <div style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#8fb8ee;background:#1e2a3a;border-radius:999px;padding:2px 10px">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="4" cy="3.5" r="1.6"/><circle cx="4" cy="12.5" r="1.6"/><circle cx="12" cy="6" r="1.6"/><path d="M4 5v6M12 7.6c0 2.4-4 1.6-8 3.4"/></svg>
+          feature/commit-message
+        </div>
+      </div>
+      <button aria-label="Close" style="width:44px;height:44px;margin:-8px -10px 0 0;border:0;background:transparent;border-radius:8px;cursor:pointer;color:#8f979b"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+    </div>
+
+    <sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:10px 22px 6px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 8px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <button role="checkbox" aria-checked="{{ allAria }}" onClick="{{ toggleAll }}" style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 0;border:0;background:transparent;color:#e8eaea;font-size:14px;font-weight:700;cursor:pointer">
+            <span style="width:20px;height:20px;box-sizing:border-box;border-radius:5px;display:flex;align-items:center;justify-content:center;border:2px solid {{ allBorder }};background:{{ allBg }};color:#0f1a17"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ allIcon }}"/></svg></span>
+            Select all
+          </button>
+          <button onClick="{{ expandAll }}" style="min-height:44px;padding:0 10px;border:0;background:transparent;color:#8fb8ee;font-size:13px;font-weight:600;cursor:pointer">Expand all</button>
+          <button onClick="{{ collapseAll }}" style="min-height:44px;padding:0 10px;border:0;background:transparent;color:#8fb8ee;font-size:13px;font-weight:600;cursor:pointer">Collapse all</button>
+        </div>
+        <span style="font-size:13px;color:#8f979b">{{ countText }} selected</span>
+      </div>
+
+      <div role="tree" aria-label="Changed files" style="border:1px solid #2c3235;border-radius:8px;overflow:hidden">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+          <div role="treeitem" aria-level="{{ r.level }}" aria-expanded="{{ r.ariaExp }}" class="trow" style="display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 {{ r.pad }}px;border-top:{{ r.border }}">
+            <sc-if value="{{ r.isDir }}" hint-placeholder-val="{{ false }}">
+              <button aria-label="{{ r.openLabel }}" onClick="{{ r.toggleOpen }}" style="flex:none;width:28px;height:36px;margin-left:-4px;border:0;background:transparent;color:#8f979b;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{ r.rot }}"><path d="M5 3l5 5-5 5"/></svg></button>
+            </sc-if>
+            <sc-if value="{{ r.isFile }}" hint-placeholder-val="{{ true }}">
+              <span style="flex:none;width:24px"></span>
+            </sc-if>
+            <button role="checkbox" aria-checked="{{ r.aria }}" aria-label="{{ r.cbLabel }}" onClick="{{ r.toggle }}" style="flex:none;width:36px;height:36px;margin:0 -6px 0 -8px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center">
+              <span style="width:20px;height:20px;box-sizing:border-box;border-radius:5px;display:flex;align-items:center;justify-content:center;border:2px solid {{ r.cbBorder }};background:{{ r.cbBg }};color:#0f1a17"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.cbIcon }}"/></svg></span>
+            </button>
+            <sc-if value="{{ r.isDir }}" hint-placeholder-val="{{ false }}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8f979b" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3l1.4 1.6H13c.7 0 1.2.5 1.2 1.2v6.2c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2z"/></svg>
+              <span style="flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.label }}</span>
+              <span style="flex:none;font-size:12px;color:#8f979b">{{ r.meta }}</span>
+            </sc-if>
+            <sc-if value="{{ r.isFile }}" hint-placeholder-val="{{ true }}">
+              <span title="{{ r.stLabel }}" style="flex:none;width:24px;height:24px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:{{ r.stBg }};color:{{ r.stFg }}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="{{ r.stLabel }}"><path d="{{ r.stIcon }}"/></svg></span>
+              <span style="flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.label }}</span>
+              <span style="flex:none;font-size:12px;font-family:ui-monospace,Consolas,monospace"><span style="color:#6fcfb4">{{ r.add }}</span> <span style="color:#f08a7e">{{ r.del }}</span></span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <label for="msg" style="font-size:14px;font-weight:700">Commit message</label>
+          <span style="font-size:12px;color:{{ lenColor }}">{{ lenText }}</span>
+        </div>
+        <input id="msg" type="text" value="{{ summary }}" onInput="{{ setSummary }}" placeholder="Summary, e.g. CPDEVO-4821 Add commit dialog" style="box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid #2c3235;border-radius:8px;font-size:14px;font-family:inherit;background:#1c2023;color:#e8eaea">
+      </div>
+      <div style="margin-top:14px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px">Recent commits</div>
+        <div style="border:1px solid #2c3235;border-radius:8px;overflow:hidden">
+          <sc-for list="{{ commits }}" as="c" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:10px;min-height:36px;padding:0 14px;border-top:{{ c.border }}">
+              <span style="flex:none;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#8fb8ee">{{ c.hash }}</span>
+              <span style="flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.msg }}</span>
+              <span style="flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;background:{{ c.bg }};color:{{ c.fg }}">{{ c.tag }}</span>
+              <span style="flex:none;width:64px;text-align:right;font-size:12px;color:#8f979b">{{ c.when }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ hasHint }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top:10px;font-size:13px;color:#f3d58a;background:#3a2f12;border-radius:8px;padding:8px 12px">{{ hint }}</div>
+      </sc-if>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px 16px">
+      <sc-if value="{{ hasUnpushed }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ push }}" style="flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #6fcfb4;background:#1d2e29;color:#6fcfb4;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>{{ pushLabel }}</button>
+      </sc-if>
+      <sc-if value="{{ noUnpushed }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:12px;color:#6fcfb4;font-weight:600">Up to date with origin/feature/commit-message</span>
+      </sc-if>
+      <div style="display:flex;gap:10px;flex:none">
+        <button style="min-height:44px;padding:0 18px;border:1px solid #2c3235;background:#1c2023;color:#e8eaea;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">Cancel</button>
+        <button onClick="{{ commit }}" aria-disabled="{{ disabled }}" style="min-height:44px;padding:0 20px;border:0;border-radius:8px;font-size:14px;font-weight:700;cursor:{{ btnCursor }};background:{{ btnBg }};color:{{ btnFg }}">{{ btnLabel }}</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ showDone }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:36px 22px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+      <div style="width:48px;height:48px;border-radius:999px;background:#1d2e29;color:#6fcfb4;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></div>
+      <div style="font-size:16px;font-weight:700">Committed {{ countText }}</div>
+      <div style="font-family:ui-monospace,Consolas,monospace;font-size:13px;color:#8f979b">{{ summary }}</div>
+      <div style="font-size:13px;color:#8f979b;max-width:420px">{{ leftText }}</div>
+      <button onClick="{{ reset }}" style="margin-top:8px;min-height:44px;padding:0 18px;border:1px solid #2c3235;background:#1c2023;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;color:#e8eaea">Reset demo</button>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":1130}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sel: { 'client/src/components/CommitDialog.tsx': true, 'client/src/components/RepoRow.tsx': true, 'client/src/utils/commit.ts': true, 'client/src/styles.css': true, 'src/server.ts': true, 'src/types.ts': true }, closed: {}, summary: '', done: false, pushed: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const defs = [
+      { p: 'client/src/components/CommitDialog.tsx', st: 'M', a: 142, d: 0 },
+      { p: 'client/src/components/RepoRow.tsx', st: 'M', a: 18, d: 4 },
+      { p: 'client/src/utils/commit.ts', st: 'A', a: 38, d: 0 },
+      { p: 'client/src/styles.css', st: 'M', a: 64, d: 3 },
+      { p: 'src/server.ts', st: 'M', a: 76, d: 2 },
+      { p: 'src/types.ts', st: 'M', a: 12, d: 0 },
+      { p: 'design/old-mockup.html', st: 'D', a: 0, d: 210 },
+      { p: 'design/commit-dialog/Main.dc.html', st: '?', a: 187, d: 0 },
+      { p: 'scratch-notes.txt', st: '?', a: 6, d: 0 }
+    ];
+    const look = { M: ['Modified', '#3a2f12', '#f3d58a', 'M2.5 13.5l.7-3L11 2.7a1.4 1.4 0 012 2L5.2 12.5l-2.7 1zM9.7 4l2.3 2.3'], A: ['Added', '#1d2e29', '#6fcfb4', 'M2.5 2.5h11v11h-11zM8 5v6M5 8h6'],
+      D: ['Deleted', '#3a1e1b', '#f08a7e', 'M3 8h10'], '?': ['Untracked', '#1e2a3a', '#8fb8ee', 'M8 3v10M3 8h10'] };
+    const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+    // Build the folder tree.
+    const root = { dirs: {}, files: [] };
+    defs.forEach(f => {
+      const parts = f.p.split('/');
+      let n = root;
+      parts.slice(0, -1).forEach(seg => { n.dirs[seg] = n.dirs[seg] || { dirs: {}, files: [] }; n = n.dirs[seg]; });
+      n.files.push({ ...f, name: parts[parts.length - 1] });
+    });
+    const leaves = (n) => n.files.concat(...Object.keys(n.dirs).map(k => leaves(n.dirs[k])));
+    const setMany = (paths, on) => { const o = { ...s.sel }; paths.forEach(p => { o[p] = on; }); this.setState({ sel: o }); };
+    const box = (state) => state === 'all'
+      ? { aria: 'true', cbBorder: '#6fcfb4', cbBg: '#6fcfb4', cbIcon: 'M3 8.5l3.2 3L13 4.5' }
+      : state === 'some'
+        ? { aria: 'mixed', cbBorder: '#6fcfb4', cbBg: '#6fcfb4', cbIcon: 'M3.5 8h9' }
+        : { aria: 'false', cbBorder: '#8f979b', cbBg: 'transparent', cbIcon: '' };
+    const stateOf = (ls) => { const k = ls.filter(l => s.sel[l.p]).length; return k === 0 ? 'none' : (k === ls.length ? 'all' : 'some'); };
+
+    const rows = [];
+    const walk = (n, depth, prefix) => {
+      Object.keys(n.dirs).sort().forEach(name => {
+        let d = n.dirs[name], label = name, path = prefix + name;
+        // Compact chains: a folder holding only one folder joins its child, as "client/src".
+        while (d.files.length === 0 && Object.keys(d.dirs).length === 1) {
+          const k = Object.keys(d.dirs)[0]; label += '/' + k; path += '/' + k; d = d.dirs[k];
+        }
+        const ls = leaves(d);
+        const st = stateOf(ls);
+        const open = !s.closed[path];
+        const add = ls.reduce((t, l) => t + l.a, 0), del = ls.reduce((t, l) => t + l.d, 0);
+        rows.push({ ...box(st), isDir: true, isFile: false, label, level: depth + 1, pad: 14 + depth * 22, ariaExp: open ? 'true' : 'false',
+          rot: open ? 'rotate(90deg)' : 'rotate(0deg)', openLabel: (open ? 'Collapse ' : 'Expand ') + label,
+          cbLabel: 'Select all in ' + label,
+          meta: plural(ls.length, 'file') + ' · +' + add + (del ? ' −' + del : ''),
+          toggleOpen: () => this.setState({ closed: { ...s.closed, [path]: open } }),
+          toggle: () => setMany(ls.map(l => l.p), st !== 'all') });
+        if (open) { walk(d, depth + 1, path + '/'); }
+      });
+      n.files.slice().sort((x, y) => x.name.localeCompare(y.name)).forEach(f => {
+        const on = !!s.sel[f.p];
+        rows.push({ ...box(on ? 'all' : 'none'), isDir: false, isFile: true, label: f.name, level: depth + 1, pad: 14 + depth * 22, ariaExp: undefined,
+          cbLabel: f.name, stLabel: look[f.st][0], stIcon: look[f.st][3], stBg: look[f.st][1], stFg: look[f.st][2],
+          add: f.a ? '+' + f.a : '', del: f.d ? '−' + f.d : '',
+          toggle: () => setMany([f.p], !on) });
+      });
+    };
+    walk(root, 0, '');
+    rows.forEach((r, i) => { r.border = i ? '1px solid #2c3235' : '0'; });
+
+    const n = defs.filter(d => s.sel[d.p]).length;
+    const total = defs.length;
+    const allState = n === 0 ? 'none' : (n === total ? 'all' : 'some');
+    const ab = box(allState);
+    const len = s.summary.length;
+    const disabled = n === 0 || s.summary.trim().length === 0;
+    let hint = '';
+    if (n === 0) { hint = 'Tick at least one file to commit.'; } else if (len > 72) { hint = 'Summary is over 72 characters; consider moving detail into the description.'; }
+    const base = [
+      { hash: 'db065f9', msg: 'Feature/add run logic (#18)', when: '2 days ago' },
+      { hash: '9c41e07', msg: 'CPDEVO-4821 Show PR checks summary', when: '3 days ago' },
+      { hash: 'a3b7d12', msg: 'CPDEVO-4821 Add branch JIRA pill', when: '3 days ago' }
+    ];
+    const list = (s.done ? [{ hash: '3fd90ab', msg: s.summary, when: 'just now' }] : []).concat(base);
+    const unpushed = s.pushed ? 0 : (s.done ? 3 : 2);
+    const commits = list.slice(0, 3).map((c, i) => ({
+      ...c, border: i ? '1px solid #2c3235' : '0', tag: i < unpushed ? 'Unpushed' : 'Pushed',
+      bg: i < unpushed ? '#3a2f12' : '#1d2e29', fg: i < unpushed ? '#f3d58a' : '#6fcfb4'
+    }));
+    const allDirs = (nd, prefix, out) => { Object.keys(nd.dirs).forEach(k => { let d = nd.dirs[k], p = prefix + k; while (d.files.length === 0 && Object.keys(d.dirs).length === 1) { const kk = Object.keys(d.dirs)[0]; p += '/' + kk; d = d.dirs[kk]; } out.push(p); allDirs(d, p + '/', out); }); return out; };
+    return {
+      rows, commits, hasUnpushed: unpushed > 0, noUnpushed: unpushed === 0,
+      pushLabel: 'Push ' + plural(unpushed, 'commit'),
+      push: () => this.setState({ pushed: true }),
+      showForm: !s.done, showDone: s.done,
+      allAria: ab.aria, allBorder: ab.cbBorder, allBg: ab.cbBg, allIcon: ab.cbIcon,
+      toggleAll: () => setMany(defs.map(d => d.p), n !== total),
+      expandAll: () => this.setState({ closed: {} }),
+      collapseAll: () => { const o = {}; allDirs(root, '', []).forEach(p => { o[p] = true; }); this.setState({ closed: o }); },
+      countText: n + ' of ' + total + ' files',
+      leftText: n < total ? (total - n) + ' unticked files stay uncommitted.' : 'Working tree is clean.',
+      summary: s.summary,
+      setSummary: (e) => this.setState({ summary: e.target.value }),
+      lenText: len + ' / 72', lenColor: len > 72 ? '#f08a7e' : '#8f979b',
+      hasHint: !!hint, hint,
+      disabled: disabled ? 'true' : 'false',
+      btnCursor: disabled ? 'not-allowed' : 'pointer',
+      btnBg: disabled ? '#2c3235' : '#6fcfb4', btnFg: disabled ? '#8f979b' : '#0f1a17',
+      btnLabel: n ? 'Commit ' + plural(n, 'file') : 'Commit',
+      commit: () => { if (!disabled) { this.setState({ done: true }); } },
+      reset: () => this.setState({ done: false, pushed: false, summary: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

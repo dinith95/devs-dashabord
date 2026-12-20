@@ -1,0 +1,19 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-13T18:06:30Z" },
+  "title": "Commit dialog and diff preview redesign",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 880, "title": "Commit dialog, file list open, split diff", "is_interactive": true },
+    "FilesHidden.dc.html": { "x": 1360, "y": 0, "w": 1280, "h": 880, "title": "File list hidden, unified diff", "is_interactive": true },
+    "Icons.dc.html": { "x": 2720, "y": 0, "w": 560, "h": 920, "title": "Icon key" }
+  },
+  "order": ["Main.dc.html", "FilesHidden.dc.html", "Icons.dc.html"],
+  "notes": {
+    "title": { "x": 0, "y": -300, "text": "Commit dialog redesign: icon actions, clearer diff", "kind": "title1", "maxW": 3280 }
+  },
+  "designSystems": [
+    { "title": "CUBE Design System 2026", "namespace": "cube", "artifact": "https://claude.ai/artifact/PG14WydtGo9hRwShWGW3w4", "version": "1796817161-fd78", "copiedAt": "2026-12-13T18:06:00Z" }
+  ]
+}

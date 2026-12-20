@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete local branches dialog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="dash.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="position: relative; width: 1200px; height: 820px; overflow: hidden; background: var(--bg)">
+  <div class="page fade" aria-hidden="true">
+    <main>
+      <header class="top"><div><h1>DJ Dashboard</h1></div></header>
+      <div class="tabs"><button type="button" class="tab on">Repos</button><button type="button" class="tab">World clock</button></div>
+      <div class="tiles">
+        <div class="tile">Repos tracked<div class="num">3</div></div>
+        <div class="tile">With uncommitted changes<div class="num num-dirty">1</div></div>
+        <div class="tile">Behind default branch<div class="num num-behind">1</div></div>
+      </div>
+      <div class="wrap"><table><thead><tr><th>Repo</th><th>Active branch</th><th>Uncommitted</th><th>Last commit</th><th>vs default</th><th>Branches</th></tr></thead>
+        <tbody><tr><td><div class="repo-name"><span class="dot dot-dirty"></span>AdHocScripts</div><div class="path mono">E:\projects\adhoc-scripts\AdHocScripts</div></td><td class="mono">feature/remove-local-branches</td><td><span class="badge badge-dirty">1 file</span></td><td>Feature/dashboard with timer clock (#11)</td><td></td><td></td></tr></tbody></table></div>
+    </main>
+  </div>
+  <div class="scrim">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+      <div class="dlg-head">
+        <h2 id="dlg-t">Delete local branches in AdHocScripts</h2>
+        <p class="mono" style="font-size:.8rem">E:\projects\adhoc-scripts\AdHocScripts</p>
+      </div>
+      <div class="dlg-body">
+        <div class="dlg-tools">
+          <span class="sel">3 of 4 deletable branches selected</span>
+          <span>
+            <button type="button" class="linkbtn">Select merged</button>
+            <button type="button" class="linkbtn">Clear</button>
+          </span>
+        </div>
+        <ul class="blist">
+          <li class="off">
+            <input type="checkbox" disabled aria-label="main, protected">
+            <span class="bn mono">main <span class="tag-default">DEFAULT</span></span>
+            <span class="pill pill-lock">Protected</span>
+          </li>
+          <li class="off">
+            <input type="checkbox" disabled aria-label="feature/remove-local-branches, checked out">
+            <span class="bn mono">feature/remove-local-branches</span>
+            <span class="pill pill-lock">Checked out</span>
+          </li>
+          <li>
+            <input type="checkbox" checked aria-label="feature/dashboard-with-timer-clock">
+            <span class="bn mono">feature/dashboard-with-timer-clock</span>
+            <span class="meta">2 hours ago</span>
+            <span class="pill pill-merged">Merged</span>
+          </li>
+          <li>
+            <input type="checkbox" checked aria-label="feature/add-open-file-explorer-dialog">
+            <span class="bn mono">feature/add-open-file-explorer-dialog</span>
+            <span class="meta">1 day ago</span>
+            <span class="pill pill-merged">Merged</span>
+          </li>
+          <li>
+            <input type="checkbox" checked aria-label="feature/repo-tracker-app">
+            <span class="bn mono">feature/repo-tracker-app</span>
+            <span class="meta">3 days ago</span>
+            <span class="pill pill-merged">Merged</span>
+          </li>
+          <li>
+            <input type="checkbox" aria-label="hotfix/remove-packages-logic">
+            <span class="bn mono">hotfix/remove-packages-logic</span>
+            <span class="meta">5 days ago</span>
+            <span class="pill pill-unmerged">2 unmerged commits</span>
+          </li>
+        </ul>
+        <label class="force">
+          <input type="checkbox">
+          <span><b>Also delete unmerged branches.</b> Uses <span class="mono">git branch -D</span>. Commits that exist only on these branches can be lost.</span>
+        </label>
+      </div>
+      <div class="dlg-foot">
+        <p class="note">Local branches only. Remote branches are not changed.</p>
+        <div class="btns">
+          <button type="button" class="btn-plain">Cancel</button>
+          <button type="button" class="btn-solid-danger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>
+            Delete 3 branches
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

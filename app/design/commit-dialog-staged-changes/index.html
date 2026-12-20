@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commit dialog - Staged Changes mockup</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #e8ebee; --panel: #fff; --surface: #f4f6f8;
+      --text: #222a30; --muted: #53616a; --line: #cdd5da;
+      --accent: #226653; --action: #245f96; --button-text: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #16191b; --panel: #1c2023; --surface: #242a2d;
+        --text: #e8eaea; --muted: #aab4b9; --line: #41494d;
+        --accent: #6fcfb4; --action: #9bc7f9; --button-text: #13231e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 1.5rem .75rem; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+    main { max-width: 42rem; margin: auto; }
+    .mockup-label, .note, .count { color: var(--muted); font-size: .86rem; }
+    .mockup-label { margin: 0 0 .65rem; }
+    article { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px #0002; }
+    header, .body, footer { padding: 1rem clamp(.75rem, 3vw, 1.4rem); }
+    header, .section-head { border-bottom: 1px solid var(--line); }
+    header { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
+    h1 { margin: 0 0 .25rem; font-size: 1.25rem; }
+    h2 { font-size: .96rem; margin: 0; }
+    .mono { font-family: ui-monospace, Consolas, monospace; }
+    .branch, .count { border-radius: 100px; background: var(--surface); padding: .12rem .48rem; }
+    .branch { display: inline-block; margin-top: .45rem; color: var(--action); font-size: .82rem; }
+    .toolbar, .section-head, .message-head, footer { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+    .toolbar .note, .message-head .note { margin-left: auto; }
+    .link { padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-size: .86rem; cursor: pointer; }
+    .hint { margin: .5rem 0 .85rem; }
+    .file-box { margin-bottom: .75rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .section-head { padding: .45rem .75rem; background: var(--surface); }
+    .section-head .count { margin-left: auto; border: 1px solid var(--line); }
+    .file-tree, .file-tree ul { padding: 0; margin: 0; list-style: none; }
+    .file-tree ul { margin-left: clamp(.75rem, 3.5vw, 1.4rem); border-left: 1px solid var(--line); }
+    .tree-row { display: flex; align-items: center; gap: .6rem; min-height: 2.6rem; padding: .45rem .75rem; }
+    .file-tree li + li { border-top: 1px solid var(--line); }
+    .file-tree details[open] > summary { border-bottom: 1px solid var(--line); }
+    .file-tree summary { list-style: none; cursor: pointer; }
+    .file-tree summary::-webkit-details-marker { display: none; }
+    .file-tree summary::before, .file::before { content: ""; flex: none; width: .75rem; text-align: center; color: var(--muted); }
+    .file-tree summary::before { content: "\203A"; }
+    .file-tree details[open] > summary::before { transform: rotate(90deg); }
+    .file-tree summary:focus-visible, .link:focus-visible { outline: 2px solid var(--action); outline-offset: -2px; }
+    .check { display: inline-grid; place-items: center; width: 1rem; height: 1rem; flex: none; border: 1px solid var(--muted); border-radius: 3px; font-size: .72rem; }
+    .on { background: var(--accent); border-color: var(--accent); color: var(--button-text); }
+    .stats { margin-left: auto; color: var(--muted); font-size: .8rem; white-space: nowrap; }
+    .path { overflow-wrap: anywhere; }
+    .status { color: var(--action); }
+    .message-head { margin-top: 1rem; }
+    .message { margin: .35rem 0 1rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 6px; }
+    .history { margin-top: .35rem; }
+    footer { border-top: 1px solid var(--line); justify-content: space-between; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .button { padding: .4rem .65rem; border: 1px solid var(--line); border-radius: 6px; }
+    .primary { background: var(--accent); color: var(--button-text); border-color: var(--accent); font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="mockup-label">Design mockup &middot; expandable folder trees</p>
+    <article aria-labelledby="title">
+      <header>
+        <div>
+          <h1 id="title">Commit changes in example-app</h1>
+          <div class="mono note path">E:\Repos\example-app</div>
+          <span class="branch mono">feature/commit-dialog</span>
+        </div>
+        <span aria-label="Close">&times;</span>
+      </header>
+      <div class="body">
+        <div class="toolbar">
+          <span class="check on" aria-hidden="true">&minus;</span><strong>Select all</strong>
+          <button type="button" class="link" data-folders="expand">Expand all</button>
+          <button type="button" class="link" data-folders="collapse">Collapse all</button>
+          <span class="note">3 of 4 files selected</span>
+        </div>
+        <p class="note hint">Checkboxes select whole files for this commit. They do not stage or unstage files.</p>
+        <section class="file-box" aria-labelledby="staged">
+          <div class="section-head"><h2 id="staged">Staged Changes</h2><span class="count">2 files</span></div>
+          <ul class="file-tree">
+            <li>
+              <details open>
+                <summary class="tree-row"><span class="check on" aria-label="Selected">&#10003;</span><strong class="mono">src</strong><span class="stats">2 files</span></summary>
+                <ul>
+                  <li>
+                    <details open>
+                      <summary class="tree-row"><span class="check on" aria-label="Selected">&#10003;</span><strong class="mono">components</strong><span class="stats">1 file</span></summary>
+                      <ul>
+                        <li class="tree-row file"><span class="check on" aria-label="Selected">&#10003;</span><span class="status mono" title="Modified">M</span><span class="mono path" title="src/components/CommitDialog.tsx">CommitDialog.tsx</span><span class="stats mono">+8 &minus;2</span></li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li class="tree-row file"><span class="check on" aria-label="Selected">&#10003;</span><span class="status mono" title="Modified">M</span><span class="mono path" title="src/styles.css">styles.css</span><span class="stats mono">+6 &minus;1</span></li>
+                </ul>
+              </details>
+            </li>
+          </ul>
+        </section>
+        <section class="file-box" aria-labelledby="changes">
+          <div class="section-head"><h2 id="changes">Changes</h2><span class="count">2 files</span></div>
+          <ul class="file-tree">
+            <li>
+              <details open>
+                <summary class="tree-row"><span class="check on" aria-label="Selected">&#10003;</span><strong class="mono">src/components</strong><span class="stats">1 file</span></summary>
+                <ul>
+                  <li class="tree-row file"><span class="check on" aria-label="Selected">&#10003;</span><span class="status mono" title="Modified">M</span><span class="mono path" title="src/components/RepoRow.tsx">RepoRow.tsx</span><span class="stats mono">+4 &minus;1</span></li>
+                </ul>
+              </details>
+            </li>
+            <li class="tree-row file"><span class="check" aria-label="Not selected"></span><span class="status mono" title="Untracked">?</span><span class="mono path">scratch.txt</span></li>
+          </ul>
+        </section>
+        <div class="message-head"><strong>Commit message</strong><span class="note">19 / 72</span></div>
+        <div class="message">Group changed files</div>
+        <h2>Recent commits</h2>
+        <div class="history note"><span class="mono">8e4b1c2</span> Update settings form &middot; Unpushed</div>
+      </div>
+      <footer>
+        <span class="button">Push 1 commit</span>
+        <div class="actions"><span class="button">Cancel</span><span class="button primary">Commit 3 files</span></div>
+      </footer>
+    </article>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll("[data-folders]")) {
+      button.addEventListener("click", () => {
+        for (const folder of document.querySelectorAll(".file-tree details")) {
+          folder.open = button.dataset.folders === "expand";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
