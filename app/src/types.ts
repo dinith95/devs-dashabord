@@ -28,6 +28,13 @@ export interface BranchInfo {
   pushed?: boolean; // the branch exists on origin
 }
 
+// Who `git commit` will record as author in a repo, from git config.
+export interface GitIdentity {
+  name?: string;
+  email?: string;
+  source?: "repo" | "global"; // where the name or email is set: the repo's own config, or user/system config
+}
+
 export interface RepoStatus {
   name: string;
   path: string;
@@ -42,6 +49,7 @@ export interface RepoStatus {
   behind?: number; // commits on the default branch that are not on HEAD
   pr?: PullRequest; // the checked-out branch's open pull request, if any
   pushed?: boolean; // the checked-out branch exists on origin
+  identity?: GitIdentity; // who commits here will be attributed to
   prError?: string; // why pull requests could not be loaded (no remote configured, gh failed)
   error?: string;
 }
@@ -91,6 +99,7 @@ export interface ChangesResponse {
   commits: CommitInfo[]; // recent commits on HEAD, newest first
   unpushed: number; // commits on HEAD that are not on the upstream (or on origin, when there is no upstream)
   canPush: boolean; // the repo has an origin remote and a branch checked out
+  identity: GitIdentity; // who a commit made now is attributed to
 }
 
 export type DiffComparison = "staged" | "unstaged";
@@ -114,4 +123,5 @@ export interface CommitRequest {
 
 export interface CommitResponse {
   sha: string;
+  author: string; // "Name <email>" recorded on the new commit
 }

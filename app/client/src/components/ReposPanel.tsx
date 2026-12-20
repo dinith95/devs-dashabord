@@ -6,7 +6,7 @@ import { readSession, writeSession } from "../utils/storage";
 import { CommitDialog } from "./CommitDialog";
 import { DeleteBanner, type DeleteOutcome } from "./DeleteBanner";
 import { DeleteDialog } from "./DeleteDialog";
-import { RepoRow } from "./RepoRow";
+import { RepoCard } from "./RepoCard";
 import { CloseIcon, SearchIcon } from "./icons";
 
 const FILTER_KEY = "repoFilter";
@@ -73,12 +73,12 @@ export function ReposPanel({ hidden }: { hidden: boolean }) {
 
   let body;
   if (repos === null) {
-    body = <tr><td colSpan={6} className="empty">{error ? `Could not load repos: ${error}` : "Loading…"}</td></tr>;
+    body = <p className="empty cards-msg">{error ? `Could not load repos: ${error}` : "Loading…"}</p>;
   } else if (!all.length) {
-    body = <tr><td colSpan={6} className="empty">No repos configured. Add paths to repos.json.</td></tr>;
+    body = <p className="empty cards-msg">No repos configured. Add paths to repos.json.</p>;
   } else {
     body = shown.map((r) => (
-      <RepoRow key={r.path} repo={r} expanded={expanded.has(r.path)} onToggle={() => toggle(r.path)} onDelete={() => setDeleting(r)} onCommit={() => setCommitting(r)} />
+      <RepoCard key={r.path} repo={r} expanded={expanded.has(r.path)} onToggle={() => toggle(r.path)} onDelete={() => setDeleting(r)} onCommit={() => setCommitting(r)} />
     ));
   }
 
@@ -109,12 +109,7 @@ export function ReposPanel({ hidden }: { hidden: boolean }) {
         </div>
         <span className="filter-count" aria-live="polite">{count}</span>
       </div>
-      <div className="wrap">
-        <table>
-          <thead><tr><th>Repo</th><th>Active branch</th><th>Uncommitted</th><th>Pull request</th><th>vs default</th><th>Branches</th></tr></thead>
-          <tbody>{body}</tbody>
-        </table>
-      </div>
+      <div className="cards">{body}</div>
       <p id="no-match" className="empty" hidden={!(q && all.length && !shown.length)}>No repos match that name.</p>
       {committing && <CommitDialog key={committing.path} repo={committing} onClose={() => { setCommitting(null); void refresh(); }} onChanged={() => void refresh()} />}
       {deleting && <DeleteDialog key={deleting.path} repo={deleting} onClose={() => setDeleting(null)} onDeleted={onDeleted} />}
