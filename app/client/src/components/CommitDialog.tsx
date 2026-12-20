@@ -8,6 +8,7 @@ import {
   BranchIcon, ChevronIcon, CollapseAllIcon, DoneIcon, ExpandAllIcon, FolderIcon, PanelCloseIcon, PanelOpenIcon,
   PushIcon, StageAllIcon, StageIcon, UnstageAllIcon, UnstageIcon,
 } from "./icons";
+import { IdentityCell } from "./IdentityCell";
 
 const SUMMARY_LIMIT = 72;
 const FileDiffPreview = lazy(() => import("./FileDiffPreview"));
@@ -347,6 +348,7 @@ export function CommitDialog({ repo, onClose, onChanged }: Props) {
                   : <span>No origin remote to push to.</span>}
                 {pushButton}
               </div>
+              <IdentityCell identity={changes.identity} />
               <div className="btns">
                 <button type="button" className="btn-plain" onClick={close}>Cancel</button>
                 <button

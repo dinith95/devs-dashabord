@@ -1,5 +1,6 @@
-import type { BranchInfo, GitIdentity, RepoStatus } from "../../../src/types";
+import type { BranchInfo, RepoStatus } from "../../../src/types";
 import { deletableBranches, isProtected, jiraKey } from "../utils/branches";
+import { IdentityCell } from "./IdentityCell";
 import { OpenButton } from "./OpenButton";
 import { PrCell } from "./PrCell";
 import { TicketIcon, TrashIcon } from "./icons";
@@ -41,25 +42,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div className="field">
       <div className="field-label">{label}</div>
       <div className="field-value">{children}</div>
-    </div>
-  );
-}
-
-// Who commits in this repo are attributed to, with where that identity is configured.
-function IdentityCell({ identity }: { identity?: GitIdentity }) {
-  if (!identity?.name || !identity.email) {
-    return <span className="id-missing" title="Set user.name and user.email in git config; commits will fail">No git user set</span>;
-  }
-  const initials = identity.name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
-  const repoLevel = identity.source === "repo";
-  return (
-    <div className="identity" title={`${identity.name} <${identity.email}>`}>
-      <span className="avatar" aria-hidden="true">{initials}</span>
-      <div className="id-text">
-        <div className="id-top"><span className="id-label">Committing as</span><span className="id-name">{identity.name}</span></div>
-        <div className="id-email mono">{identity.email}</div>
-      </div>
-      <span className={repoLevel ? "id-src id-src-repo" : "id-src"}>{repoLevel ? "Repo config" : "Global config"}</span>
     </div>
   );
 }
