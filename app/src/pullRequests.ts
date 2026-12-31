@@ -79,7 +79,7 @@ function toPullRequest(p: GqlPr): PullRequest {
   };
 }
 
-// Open PRs keyed by head branch name, one GraphQL call per repo. Cached briefly so the 30s poll
+// Open PRs keyed by head branch name, one GraphQL call per repo. Cached briefly so the 60s poll
 // doesn't hit GitHub every time; a failed lookup isn't cached.
 const PR_CACHE_MS = 60_000;
 const prCache = new Map<string, { at: number; prs: Promise<Map<string, PullRequest>> }>();

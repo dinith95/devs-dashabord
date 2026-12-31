@@ -7,7 +7,7 @@ export const PORT = process.env.PORT || 3000;
 
 // How often the default branch of every tracked repo is fetched and fast-forwarded, in minutes.
 // Set PULL_INTERVAL_MINUTES to change it; 0  turns auto-pull off.
-const DEFAULT_PULL_INTERVAL_MINUTES = 5;
+const DEFAULT_PULL_INTERVAL_MINUTES = 10;
 const pullMinutes = process.env.PULL_INTERVAL_MINUTES === undefined || process.env.PULL_INTERVAL_MINUTES === ""
   ? DEFAULT_PULL_INTERVAL_MINUTES
   : Number(process.env.PULL_INTERVAL_MINUTES);

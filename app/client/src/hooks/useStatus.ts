@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RepoStatus, SyncResponse } from "../../../src/types";
 import { errorMessage, getStatus } from "../api";
 
-export const POLL_MS = 30000;
+export const POLL_MS = 60_000;
 
 export interface StatusState {
   repos: RepoStatus[] | null; // null until the first successful load
