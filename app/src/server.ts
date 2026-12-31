@@ -4,7 +4,7 @@
 //
 // This file is the entry point and router only; the logic lives in sibling modules:
 //   config.ts (repos.json), git.ts, branches.ts, pullRequests.ts, status.ts, changes.ts,
-//   openers.ts (Explorer / VS Code), static.ts (client files), http.ts (response helpers).
+//   autoPull.ts (default-branch sync), openers.ts (Explorer / VS Code), static.ts (client files), http.ts (response helpers).
 //
 // Usage:  npm start                      (builds server + client, then runs dist/server.js)
 //    or:  node src/server.ts             (Node's built-in type stripping, no build; pair with `npm run dev:client`)
@@ -18,10 +18,10 @@ import { deleteBranches } from "./branches.ts";
 import { repoStatus } from "./status.ts";
 import { changedFiles, repoChanges, fileDiff, setFileStaged, commitStaged, pushBranch } from "./changes.ts";
 import { openInExplorer, openInVsCode } from "./openers.ts";
-import { startAutoPull } from "./autoPull.ts";
+import { lastSync, startAutoPull, syncDefaultBranches } from "./autoPull.ts";
 import { sendIndex, sendAsset } from "./static.ts";
 import { sendText, sendJson, readBody } from "./http.ts";
-import type { ChangesResponse, CommitRequest, DeleteResponse, StageRequest, StatusResponse } from "./types";
+import type { ChangesResponse, CommitRequest, DeleteResponse, StageRequest, StatusResponse, SyncResponse } from "./types";
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url?.toString() || "", `http://${req.headers.host}`);
@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/status") {
       const repos = await loadRepos();
       const data = await Promise.all(repos.map((r) => repoStatus({ ...r, path: path.resolve(r.path) })));
-      return sendJson(res, { repos: data } satisfies StatusResponse);
+      return sendJson(res, { repos: data, sync: lastSync() } satisfies StatusResponse);
     }
 
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) {
@@ -162,6 +162,13 @@ const server = http.createServer(async (req, res) => {
       await pushBranch(target);
       res.writeHead(204);
       return res.end();
+    }
+
+    if (req.method === "POST" && url.pathname === "/sync-default-branches") {
+      if (req.headers["x-requested-with"] !== "repo-status") {
+        return sendText(res, 403, "Forbidden");
+      }
+      return sendJson(res, await syncDefaultBranches() satisfies SyncResponse);
     }
 
     sendText(res, 404, "Not found");
