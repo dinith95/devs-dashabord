@@ -42,6 +42,31 @@ export function wall(parts: Intl.DateTimeFormat, t: number): number {
   return Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute, q.second);
 }
 
+// Parses a typed time into "HH:MM:SS" (24-hour), or null if it isn't a full time.
+// Accepts "15:04", "15:04:05" and, with AM/PM, "3:04 pm" or "03:04:05 PM" (hour 1-12).
+export function parseTime(text: string): string | null {
+  const m = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(?:([ap])\.?\s*m\.?)?\s*$/i.exec(text);
+  if (!m) {
+    return null;
+  }
+  let h = +m[1];
+  const min = +m[2];
+  const sec = m[3] ? +m[3] : 0;
+  if (min > 59 || sec > 59) {
+    return null;
+  }
+  if (m[4]) {
+    if (h < 1 || h > 12) {
+      return null;
+    }
+    h = (h % 12) + (m[4].toLowerCase() === "p" ? 12 : 0);
+  } else if (h > 23) {
+    return null;
+  }
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(h)}:${pad(min)}:${pad(sec)}`;
+}
+
 // Instant at which the zone shows hh:mm:ss on its date at `base` (two passes handle DST shifts).
 export function instantFor(parts: Intl.DateTimeFormat, val: string, base: number): number {
   const [H, M, S] = val.split(":").map((n) => +n || 0);
