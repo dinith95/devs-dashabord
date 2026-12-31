@@ -25,6 +25,20 @@ export const SearchIcon = () => (
   </svg>
 );
 
+// Stats rail actions (design: design/repos-panel-stats-rail/).
+export const RefreshIcon = ({ spinning }: { spinning: boolean }) => (
+  <svg className={spinning ? "spin" : undefined} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 11a8 8 0 1 0-2.3 6.3" />
+    <path d="M20 4v7h-7" />
+  </svg>
+);
+
+export const SyncIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </svg>
+);
+
 export const CloseIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
     <path d="M6 6l12 12M18 6 6 18" />

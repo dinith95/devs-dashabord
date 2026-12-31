@@ -5,7 +5,7 @@ export interface DeleteOutcome {
   results: DeleteResult[];
 }
 
-// Result of the last branch deletion, shown above the tiles until dismissed.
+// Result of the last branch deletion, shown above the filter until dismissed.
 export function DeleteBanner({ outcome, onDismiss }: { outcome: DeleteOutcome | null; onDismiss: () => void }) {
   if (!outcome) return <div id="del-banner" className="banner" role="status" hidden />;
   const ok = outcome.results.filter((r) => r.deleted).length;
