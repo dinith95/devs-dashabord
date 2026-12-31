@@ -20,6 +20,7 @@ export default defineConfig({
       "/commit": API,
       "/stage": API,
       "/push": API,
+      "/sync-default-branches": API,
     },
   },
 });
