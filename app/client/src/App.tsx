@@ -2,7 +2,6 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { readSession, writeSession } from "./utils/storage";
 import { ClockPanel } from "./components/ClockPanel";
 import { ReposPanel } from "./components/ReposPanel";
-import { StatusBar, type StatusSummary } from "./components/StatusBar";
 import { ClockIcon, DashboardIcon } from "./components/icons";
 
 const TAB_KEY = "activeTab";
@@ -23,7 +22,6 @@ function initialTab(): TabId {
 export function App() {
   const [active, setActive] = useState<TabId>(initialTab);
   const refs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
-  const [summary, setSummary] = useState<StatusSummary>({ loadedAt: 0, error: null, total: 0, dirty: 0, behind: 0 });
 
   const select = (id: TabId, focus = false) => {
     setActive(id);
@@ -68,10 +66,9 @@ export function App() {
       </nav>
       <main>
         <h1 className="sr-only">DJ Dashboard</h1>
-        <ReposPanel hidden={active !== "tab-repos"} onSummary={setSummary} />
+        <ReposPanel hidden={active !== "tab-repos"} />
         <ClockPanel hidden={active !== "tab-clock"} />
       </main>
-      <StatusBar summary={summary} />
     </div>
   );
 }

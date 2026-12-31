@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RepoStatus } from "../../../src/types";
+import type { RepoStatus, SyncResponse } from "../../../src/types";
 import { errorMessage, getStatus } from "../api";
 
 export const POLL_MS = 30000;
 
 export interface StatusState {
   repos: RepoStatus[] | null; // null until the first successful load
+  sync?: SyncResponse; // the last default-branch sync
   error: string | null; // last load error; earlier data is kept
   loadedAt: number; // when the last load finished (0 before the first)
 }
@@ -19,8 +20,10 @@ export function useStatus(paused: boolean): StatusState & { refresh: () => Promi
   const refresh = useCallback(async () => {
     const mine = ++seq.current;
     try {
-      const repos = await getStatus();
-      if (mine === seq.current) setState({ repos, error: null, loadedAt: Date.now() });
+      const { repos, sync } = await getStatus();
+      if (mine === seq.current) {
+        setState({ repos, sync, error: null, loadedAt: Date.now() });
+      }
     } catch (err) {
       if (mine === seq.current) setState((s) => ({ ...s, error: errorMessage(err), loadedAt: Date.now() }));
     }
