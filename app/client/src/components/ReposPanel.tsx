@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { DeleteResult, RepoStatus } from "../../../src/types";
 import { useStatus } from "../hooks/useStatus";
 import { readSession, writeSession } from "../utils/storage";
@@ -6,50 +6,15 @@ import { CommitDialog } from "./CommitDialog";
 import { DeleteBanner, type DeleteOutcome } from "./DeleteBanner";
 import { DeleteDialog } from "./DeleteDialog";
 import { RepoCard } from "./RepoCard";
-import { RefreshText, type StatusSummary } from "./StatusBar";
+import { StatsRail } from "./StatsRail";
 import { CloseIcon, SearchIcon } from "./icons";
 
 const FILTER_KEY = "repoFilter";
 
-// The refresh line above the tiles; on desktop the status bar shows it instead (CSS hides .top).
-function RefreshLine({ loadedAt, error }: { loadedAt: number; error: string | null }) {
-  return (
-    <p className="refresh" id="refresh">
-      <span className="pulse" aria-hidden="true" />
-      <RefreshText loadedAt={loadedAt} error={error} />
-    </p>
-  );
-}
-
-function Tiles({ repos }: { repos: RepoStatus[] }) {
-  const tile = (n: number, label: string, cls = "") => (
-    <div className="tile"><div className={`num ${cls}`}>{n}</div><div>{label}</div></div>
-  );
-  return (
-    <div className="tiles">
-      {tile(repos.length, "repos tracked")}
-      {tile(repos.filter((r) => r.uncommitted).length, "with uncommitted changes", "num-dirty")}
-      {tile(repos.filter((r) => r.behind).length, "behind their default branch", "num-behind")}
-    </div>
-  );
-}
-
-export function ReposPanel({ hidden, onSummary }: { hidden: boolean; onSummary: (s: StatusSummary) => void }) {
+export function ReposPanel({ hidden }: { hidden: boolean }) {
   const [deleting, setDeleting] = useState<RepoStatus | null>(null);
   const [committing, setCommitting] = useState<RepoStatus | null>(null);
-  const { repos, error, loadedAt, refresh } = useStatus(deleting !== null || committing !== null); // no polling under a dialog
-
-  // Feed the status bar after each load.
-  useEffect(() => {
-    const list = repos ?? [];
-    onSummary({
-      loadedAt,
-      error: repos !== null ? error : null,
-      total: list.length,
-      dirty: list.filter((r) => r.uncommitted).length,
-      behind: list.filter((r) => r.behind).length,
-    });
-  }, [repos, error, loadedAt, onSummary]);
+  const { repos, sync, error, loadedAt, refresh } = useStatus(deleting !== null || committing !== null); // no polling under a dialog
   const [filter, setFilter] = useState(() => readSession(FILTER_KEY) ?? "");
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [outcome, setOutcome] = useState<DeleteOutcome | null>(null);
@@ -88,13 +53,9 @@ export function ReposPanel({ hidden, onSummary }: { hidden: boolean; onSummary: 
   }
 
   return (
-    <section id="panel-repos" role="tabpanel" aria-labelledby="tab-repos" hidden={hidden}>
-      <div className="top">
-        <p className="sub">{all.length} repo(s) tracked</p>
-        <RefreshLine loadedAt={loadedAt} error={repos !== null ? error : null} />
-      </div>
+    <section id="panel-repos" className="repos-panel" role="tabpanel" aria-labelledby="tab-repos" hidden={hidden}>
+      <StatsRail repos={all} loadedAt={loadedAt} error={repos !== null ? error : null} sync={sync} onRefresh={refresh} />
       <DeleteBanner outcome={outcome} onDismiss={() => setOutcome(null)} />
-      <Tiles repos={all} />
       <div className="filter">
         <div className="search">
           <SearchIcon />

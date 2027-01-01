@@ -1,6 +1,5 @@
-import type { BranchInfo, RepoStatus } from "../../../src/types";
+import type { BranchInfo, GitIdentity, RepoStatus } from "../../../src/types";
 import { deletableBranches, isProtected, jiraKey } from "../utils/branches";
-import { IdentityCell } from "./IdentityCell";
 import { OpenButton } from "./OpenButton";
 import { PrCell } from "./PrCell";
 import { TicketIcon, TrashIcon } from "./icons";
@@ -46,6 +45,21 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+// Who commits in this repo are attributed to, and which git config that comes from.
+function IdentityField({ identity }: { identity?: GitIdentity }) {
+  if (!identity?.name || !identity.email) {
+    return <span className="id-missing" title="Set user.name and user.email in git config; commits will fail">No git user set</span>;
+  }
+  const repoLevel = identity.source === "repo";
+  return (
+    <>
+      <div className="id-name">{identity.name}</div>
+      <div className="field-note">{identity.email}</div>
+      <span className={repoLevel ? "id-src id-src-repo" : "id-src"}>{repoLevel ? "Repo config" : "Global config"}</span>
+    </>
+  );
+}
+
 // One other local branch inside an expanded card.
 function BranchLine({ b, repo }: { b: BranchInfo; repo: RepoStatus }) {
   return (
@@ -78,63 +92,60 @@ export function RepoCard({ repo: r, expanded, onToggle, onDelete, onCommit }: Pr
   return (
     <article className="card">
       <header className="card-head">
-        <div className="card-title">
-          <h2 className="card-name"><span className={`dot ${dot}`} aria-hidden="true" />{r.name}</h2>
-          <div className="path mono">{r.path}</div>
-        </div>
-        <div className="actions">
-          <OpenButton repoPath={r.path} target="folder" />
-          <OpenButton repoPath={r.path} target="code" />
-          {deletable.length > 0 && (
-            <button type="button" className="delete-branches" aria-label={`Delete local branches in ${r.name}`} onClick={onDelete}>
-              <TrashIcon />Delete branches <span className="n">{deletable.length}</span>
-            </button>
-          )}
-        </div>
+        <h2 className="card-name">{r.name}<span className={`dot ${dot}`} aria-hidden="true" /></h2>
+        <div className="path mono">{r.path}</div>
       </header>
 
       {r.error ? (
         <p className="card-error">{r.error}</p>
       ) : (
-        <>
-          <div className="card-body">
-            <Field label="Active branch">
-              {r.branch
-                ? <BranchCell name={r.branch} defaultBranch={r.defaultBranch} />
-                : <span className="empty">(detached @ {r.sha})</span>}
-            </Field>
-            <Field label="Uncommitted">
-              {r.uncommitted
-                ? (
-                  <button type="button" className="badge badge-dirty badge-btn" aria-label={`Commit ${r.uncommitted} changed file${r.uncommitted === 1 ? "" : "s"} in ${r.name}`} onClick={onCommit}>
-                    {r.uncommitted} file{r.uncommitted === 1 ? "" : "s"}
-                  </button>
-                )
-                : <span className="badge badge-clean">Clean</span>}
-            </Field>
-            <Field label="Pull request">
-              <PrCell pr={r.pr} pushed={r.pushed} error={r.prError} isDefault={r.branch === r.defaultBranch} />
-            </Field>
-            <Field label={`vs ${r.defaultBranch ?? "default"}`}>
-              <VsPill ahead={r.ahead} behind={r.behind} base={r.defaultBranch} />
-            </Field>
-          </div>
+        <div className="card-body">
+          <Field label="Active branch">
+            {r.branch
+              ? <BranchCell name={r.branch} defaultBranch={r.defaultBranch} />
+              : <span className="empty">(detached @ {r.sha})</span>}
+          </Field>
+          <Field label="Uncommitted">
+            {r.uncommitted
+              ? (
+                <button type="button" className="badge badge-dirty badge-btn" aria-label={`Commit ${r.uncommitted} changed file${r.uncommitted === 1 ? "" : "s"} in ${r.name}`} onClick={onCommit}>
+                  {r.uncommitted} file{r.uncommitted === 1 ? "" : "s"}
+                </button>
+              )
+              : <span className="badge badge-clean">Clean</span>}
+          </Field>
+          <Field label="Pull request">
+            <PrCell pr={r.pr} pushed={r.pushed} error={r.prError} isDefault={r.branch === r.defaultBranch} />
+          </Field>
+          <Field label={`vs ${r.defaultBranch ?? "default"}`}>
+            <VsPill ahead={r.ahead} behind={r.behind} base={r.defaultBranch} />
+          </Field>
+          <Field label="Committing as">
+            <IdentityField identity={r.identity} />
+          </Field>
+        </div>
+      )}
 
-          <footer className="card-foot">
-            {others.length
-              ? <button type="button" className="toggle" aria-expanded={expanded} onClick={onToggle}>Branches <span className="count">{others.length}</span></button>
-              : <span className="empty">No other branches</span>}
-            {r.defaultBranch && <span className="foot-note">Default branch: {r.defaultBranch}</span>}
-            <IdentityCell identity={r.identity} />
-          </footer>
+      <div className="actions">
+        {others.length > 0 && (
+          <button type="button" className="toggle" aria-expanded={expanded} onClick={onToggle}>
+            {expanded ? "Hide branches" : "Branches"} <span className="count">{others.length}</span>
+          </button>
+        )}
+        <OpenButton repoPath={r.path} target="folder" />
+        <OpenButton repoPath={r.path} target="code" />
+        {deletable.length > 0 && (
+          <button type="button" className="delete-branches" aria-label={`Delete local branches in ${r.name}`} onClick={onDelete}>
+            <TrashIcon />Delete branches <span className="n">{deletable.length}</span>
+          </button>
+        )}
+      </div>
 
-          {/* Uncommitted changes belong to the checked-out branch only, so the branch list doesn't show them. */}
-          {expanded && others.length > 0 && (
-            <ul className="branch-list">
-              {others.map((b) => <BranchLine key={b.name} b={b} repo={r} />)}
-            </ul>
-          )}
-        </>
+      {/* Uncommitted changes belong to the checked-out branch only, so the branch list doesn't show them. */}
+      {expanded && others.length > 0 && (
+        <ul className="branch-list">
+          {others.map((b) => <BranchLine key={b.name} b={b} repo={r} />)}
+        </ul>
       )}
     </article>
   );

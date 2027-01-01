@@ -63,6 +63,21 @@ export interface DeleteResult {
 // GET /api/status
 export interface StatusResponse {
   repos: RepoStatus[];
+  sync?: SyncResponse; // the last default-branch sync, timed or manual; undefined until one has finished
+}
+
+// What a sync did with one repo's default branch.
+export interface SyncResult {
+  name: string; // the repo
+  branch: string;
+  outcome: "updated" | "current" | "skipped" | "failed";
+  detail: string; // the new commits' range, or why the branch was not updated
+}
+
+// POST /sync-default-branches
+export interface SyncResponse {
+  syncedAt: string; // ISO, when the run finished
+  results: SyncResult[];
 }
 
 // POST /delete-branches

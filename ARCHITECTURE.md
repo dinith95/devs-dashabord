@@ -8,12 +8,12 @@ How the React client ([client/src/](client/src/)) talks to the Node server ([src
 flowchart LR
     subgraph Browser["Browser — React client (client-dist/)"]
         App["App<br/>tabs"]
-        Repos["ReposPanel<br/>tiles · filter · table"]
-        Row["RepoRow<br/>OpenButton · VsPill · PrCell"]
+        Repos["ReposPanel<br/>StatsRail · filter · cards"]
+        Row["RepoCard<br/>OpenButton · VsPill · PrCell"]
         Dlg["DeleteDialog<br/>DeleteBanner"]
         Clock["ClockPanel<br/>TimeConverter"]
-        Poll["useStatus()<br/>poll every 30s"]
-        Api["api.ts<br/>getStatus · openRepo · deleteBranches"]
+        Poll["useStatus()<br/>poll every 60s"]
+        Api["api.ts<br/>getStatus · openRepo · deleteBranches<br/>syncDefaultBranches"]
         App --> Repos
         App --> Clock
         Repos --> Row
@@ -31,6 +31,7 @@ flowchart LR
         Status["repoStatus()<br/>listBranches() · aheadBehind()<br/>isContentMerged() · pushedBranches()"]
         Prs["openPullRequests()<br/>60s cache per repo"]
         Del["deleteBranches()"]
+        Sync["syncDefaultBranches()<br/>also on a timer"]
         Open["openInExplorer()<br/>openInVsCode()"]
     end
 
@@ -51,11 +52,14 @@ flowchart LR
     Api -- "POST /open?repo=…<br/>POST /open-vscode?repo=…" --> Router
     Api -- "POST /delete-branches<br/>JSON {repo, branches, force}" --> Router
 
+    Api -- "POST /sync-default-branches" --> Router
+
     Router --> Static
     Router --> Load
     Router --> Status
     Router --> Del
     Router --> Open
+    Router --> Sync
 
     Static --> Dist
     Load --> ReposJson
@@ -64,6 +68,7 @@ flowchart LR
     Prs --> Gh
     Gh --> GitHub
     Del --> Git
+    Sync --> Git
     Git --> Tracked
     Open --> Explorer
     Open --> Code
@@ -77,12 +82,13 @@ In development, `npm run dev:client` runs Vite's dev server instead of serving `
 |---|---|---|---|---|
 | GET | `/`, `/index.html` | Browser navigation | – | 200 `client-dist/index.html`, or 503 if the client isn't built |
 | GET | `/assets/*` | `<script>` / `<link>` in `index.html` | – | 200 file from `client-dist/assets/`, or 404 |
-| GET | `/api/status` | `useStatus()`, on load and every 30s | – | 200 JSON `{ repos: RepoStatus[] }`, or 500 plain text |
+| GET | `/api/status` | `useStatus()`, on load and every 60s | – | 200 JSON `{ repos: RepoStatus[], sync? }`, or 500 plain text |
 | POST | `/open?repo=<path>` | "Open folder" button | header `X-Requested-With: repo-status` | 204, or 403 / 501 |
 | POST | `/open-vscode?repo=<path>` | "Open VS Code" button | header `X-Requested-With: repo-status` | 204, or 403 / 501 / 500 |
 | POST | `/delete-branches` | `DeleteDialog` | header + JSON `{ repo, branches, force }` | 200 JSON `{ results: [{ name, deleted, error? }] }`, or 400 / 403 |
+| POST | `/sync-default-branches` | "Sync default branches" button | header | 200 JSON `{ syncedAt, results: [{ name, branch, outcome, detail }] }`, or 403 / 500 |
 
-Every POST is rejected with 403 unless it carries the `X-Requested-With` header (forces a CORS preflight) and the repo path matches an entry in `repos.json`.
+Every POST is rejected with 403 unless it carries the `X-Requested-With` header (forces a CORS preflight). Those that name a repo are also rejected unless its path matches an entry in `repos.json`.
 
 ## Page load and polling
 
@@ -101,7 +107,7 @@ sequenceDiagram
     B->>S: GET /assets/index-[hash].js, .css
     S-->>B: static files (cached as immutable)
     B->>B: render App, restore filter + tab from sessionStorage
-    loop on mount, then 30s after each load (paused while delete dialog is open)
+    loop on mount, then 60s after each load (paused while delete dialog is open)
         B->>S: GET /api/status
         S->>F: loadRepos() — read repos.json
         par each repo

@@ -1,4 +1,4 @@
-import type { ChangesResponse, CommitRequest, CommitResponse, DeleteRequest, DeleteResponse, DeleteResult, DiffComparison, FileDiffResponse, RepoStatus, StageRequest, StatusResponse } from "../../src/types";
+import type { ChangesResponse, CommitRequest, CommitResponse, DeleteRequest, DeleteResponse, DeleteResult, DiffComparison, FileDiffResponse, StageRequest, StatusResponse, SyncResponse } from "../../src/types";
 
 // The custom header forces a CORS preflight, so other websites can't trigger the POST actions.
 const ACTION_HEADERS = { "X-Requested-With": "repo-status" };
@@ -8,9 +8,9 @@ async function ensureOk(res: Response): Promise<Response> {
   return res;
 }
 
-export async function getStatus(): Promise<RepoStatus[]> {
+export async function getStatus(): Promise<StatusResponse> {
   const res = await ensureOk(await fetch("/api/status", { cache: "no-store" }));
-  return ((await res.json()) as StatusResponse).repos;
+  return (await res.json()) as StatusResponse;
 }
 
 export type OpenTarget = "folder" | "code";
@@ -59,6 +59,12 @@ export async function commitStaged(req: CommitRequest): Promise<CommitResponse> 
 
 export async function pushRepo(repoPath: string): Promise<void> {
   await ensureOk(await fetch(`/push?repo=${encodeURIComponent(repoPath)}`, { method: "POST", headers: ACTION_HEADERS }));
+}
+
+// Fetches and fast-forwards every tracked repo's default branch. Resolves when all repos have been tried.
+export async function syncDefaultBranches(): Promise<SyncResponse> {
+  const res = await ensureOk(await fetch("/sync-default-branches", { method: "POST", headers: ACTION_HEADERS }));
+  return (await res.json()) as SyncResponse;
 }
 
 export const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
